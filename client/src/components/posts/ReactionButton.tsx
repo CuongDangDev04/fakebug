@@ -5,6 +5,7 @@ import { ThumbsUp } from 'lucide-react';
 import { postReactionsService } from '@/services/postReactionsService';
 import { useUserStore } from '@/stores/userStore';
 import { ReactedUser, ReactionType } from '@/types/post';
+import { notificationService } from '@/services/notificationService';
 
 
 const reactions = [
@@ -28,10 +29,12 @@ const reactionColors: Record<ReactionType, string> = {
 export default function ReactionButton({
     postId,
     reactedUsers,
+    postOwnerId,
     onReacted,
 }: {
     postId: number;
     reactedUsers: ReactedUser[];
+    postOwnerId: number;
     onReacted?: (reaction: ReactionType | null) => void;
 }) {
     const currentUser = useUserStore(state => state.user);
@@ -52,10 +55,32 @@ export default function ReactionButton({
 
         await postReactionsService.react(postId, currentUser.id, reaction);
 
+        // Gửi notification cho chủ bài viết
+        if (currentUser.id !== postOwnerId) {  // Không tự gửi thông báo cho chính mình
+            await notificationService.sendNotification(
+                postOwnerId,
+                `${currentUser.first_name} ${currentUser.last_name}  đã ${reactionName(reaction)} bài viết của bạn.`,
+                `/bai-viet/${postId}`,
+                currentUser.avatar_url || ''
+            );
+        }
+
         setSelectedReaction(reaction);
         setShowReactions(false);
 
         if (onReacted) onReacted(reaction);
+    };
+
+    const reactionName = (reaction: ReactionType) => {
+        switch (reaction) {
+            case 'like': return 'thích';
+            case 'love': return 'yêu thích';
+            case 'haha': return 'cười haha';
+            case 'wow': return 'thể hiện sự ngạc nhiên';
+            case 'sad': return 'cảm thấy buồn';
+            case 'angry': return 'phẫn nộ';
+            default: return 'phản ứng';
+        }
     };
 
     const handleRemoveReaction = async () => {
