@@ -40,7 +40,7 @@ export default function UserSearchBox() {
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         if (e.key === 'Enter' && query.trim()) {
             setShowDropdown(false)
-            router.push(`/tim-kiem?q=${encodeURIComponent(query.trim())}`)  
+            router.push(`/ket-qua-tim-kiem?q=${encodeURIComponent(query.trim())}`)  
         }
     }
 
