@@ -36,7 +36,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   return (
     <MainWrapper>
       {/* Đảm bảo có chiều cao rõ ràng để absolute children hiển thị */}
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-[calc(100vh-65px)] overflow-hidden">
         <div className="relative flex-1 min-h-0 w-full">
 
           {/* Home Feed */}

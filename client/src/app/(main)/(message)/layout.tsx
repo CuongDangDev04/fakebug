@@ -57,7 +57,7 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
 
       {/* ChatBox */}
       {(chattingUserId !== null || targetUserId !== null) && (
-        <div className={`flex-1 h-full md:h-[90vh] min-w-0 ${chattingUserId === null && 'hidden md:block'}`}>
+        <div className={`flex-1 h-full  min-w-0 ${chattingUserId === null && 'hidden md:block'}`}>
           <ChatBox
             key={chattingUserId || targetUserId}
             currentUserId={currentUserId}
