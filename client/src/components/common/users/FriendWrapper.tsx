@@ -15,7 +15,7 @@ export default function FriendWrapper({ children }: { children: React.ReactNode 
     ];
 
     return (
-        <div className="flex   bg-gray-100 dark:bg-dark-bg">
+        <div className="flex bg-gray-100 dark:bg-dark-bg">
             {/* Sidebar */}
             <div className="hidden md:block w-[360px] bg-white dark:bg-dark-card p-4 shadow-sm fixed top-[56px] bottom-0 overflow-y-auto">
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-dark-text-primary  mb-4">Bạn bè</h1>
@@ -37,7 +37,7 @@ export default function FriendWrapper({ children }: { children: React.ReactNode 
             </div>
 
             {/* Main content */}
-            <div className="flex-1 p-4 md:p-8 md:ml-[360px]">
+            <div style={{ height: 'calc(100vh - 65px)' }} className="flex-1 md:ml-[360px]">
                 <div className="max-w-5xl mx-auto">
                     {/* Mobile tabs */}
                     <div className="md:hidden flex overflow-x-auto  mb-4 -mx-4">

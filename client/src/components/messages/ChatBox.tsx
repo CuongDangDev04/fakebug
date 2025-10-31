@@ -192,7 +192,7 @@ export default function ChatBox({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#f0f2f5] dark:bg-[#242526] w-full">
+    <div   style={{ height: 'calc(100vh - 65px)' }} className="flex flex-col  bg-[#f0f2f5] dark:bg-[#242526] w-full">
       {/* Header */}
       <div className="flex items-center gap-2 px-2 py-1 md:px-4 md:py-2 bg-[#f0f2f5] dark:bg-[#3a3b3c] shadow-sm border-b border-gray-200 dark:border-[#4a4b4c]">
         {onBack && (
@@ -250,7 +250,7 @@ export default function ChatBox({
       {/* Messages */}
       <div
         ref={messagesContainerRef}
-        className="flex-1 overflow-y-auto px-1 py-2 md:px-4 md:py-3 space-y-1 md:space-y-2 bg-gray-100 dark:bg-dark-bg"
+        className="flex-1 overflow-y-auto  px-1 py-2 md:px-4 md:py-3 space-y-1 md:space-y-2 bg-gray-100 dark:bg-dark-bg"
         style={{ minHeight: 0, maxHeight: 'calc(94vh - 140px)', paddingBottom: 'calc(80px + env(safe-area-inset-bottom))' }}
       >
 
