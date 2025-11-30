@@ -1,12 +1,15 @@
 "use client";
+
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react"; // thêm icon mũi tên
+import { ArrowLeft } from "lucide-react";
 import ConversationItem from "./ConversationItem";
 import { messageService } from "@/services/messageService";
 import { useFriendMessagesStore } from "@/stores/friendMessagesStore";
 import { useEffect, useState, useCallback } from "react";
 import SidebarSkeleton from "../skeleton/SidebarSkeleton";
 import { userService } from "@/services/userService";
+import { ConfirmDelete } from "../common/ui/ConfirmDelete";
+import { useRouter } from "next/navigation";
 
 export default function ChatSidebar({
   mobileOpen = true,
@@ -17,8 +20,10 @@ export default function ChatSidebar({
   onClose?: () => void;
   onSelectUser?: (userId: number) => void;
 }) {
-  const { friends, setFriends, updateMessage, markAsRead } = useFriendMessagesStore();
-  const [search, setSearch] = useState('');
+  const router = useRouter();
+  const { friends, setFriends, updateMessage, markAsRead } =
+    useFriendMessagesStore();
+  const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -56,15 +61,20 @@ export default function ChatSidebar({
   }, [updateMessage, markAsRead]);
 
   const handleDeleteConversation = async (friendId: number) => {
-    const confirmDelete = confirm("Bạn có chắc chắn muốn xoá cuộc trò chuyện này?");
-    if (!confirmDelete) return;
-
-    try {
-      await messageService.deleteConversation(friendId);
-      await fetchFriendsMessages();
-    } catch (error) {
-      console.error("Lỗi khi xoá cuộc trò chuyện:", error);
-    }
+    ConfirmDelete({
+      title: "Xác nhận xoá cuộc trò chuyện",
+      description: `Bạn có chắc chắn muốn xoá cuộc trò chuyện này?`,
+      confirmText: "Xoá",
+      cancelText: "Huỷ",
+      async onConfirm() {
+        try {
+          await messageService.deleteConversation(friendId);
+          await fetchFriendsMessages();
+        } catch (error) {
+          console.error("Lỗi khi xoá cuộc trò chuyện:", error);
+        }
+      },
+    });
   };
 
   const handleSearchChange = useCallback(async (value: string) => {
@@ -98,7 +108,7 @@ export default function ChatSidebar({
         w-full md:w-80 md:max-w-xs
         fixed md:static top-[64px] left-0 z-40
         transition-transform duration-300
-        ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
+        ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         md:translate-x-0
         shadow-lg md:shadow-none
       `}
@@ -106,7 +116,10 @@ export default function ChatSidebar({
       {/* Header */}
       <div className="flex items-center justify-between p-4">
         <div className="flex items-center gap-2">
-          <Link href="/" className="text-gray-600 dark:text-dark-text-secondary hover:text-blue-600">
+          <Link
+            href="/"
+            className="text-gray-600 dark:text-dark-text-secondary hover:text-blue-600"
+          >
             <ArrowLeft size={20} />
           </Link>
           <span className="font-bold text-xl text-gray-900 dark:text-dark-text-primary flex items-center gap-2">
@@ -146,8 +159,8 @@ export default function ChatSidebar({
       </div>
 
       {/* Danh sách chat */}
-      <div className="flex-1 overflow-y-auto" style={{ maxHeight: '91vh' }}>
-        {(isLoading || isSearching) ? (
+      <div className="flex-1 overflow-y-auto" style={{ maxHeight: "91vh" }}>
+        {isLoading || isSearching ? (
           <SidebarSkeleton />
         ) : (
           <>
@@ -157,42 +170,34 @@ export default function ChatSidebar({
               </div>
             ) : (
               listToShow.map((fm) => {
-                if ('first_name' in fm) {
-                  const friendId = fm.id;
-                  const friendName = `${fm.first_name} ${fm.last_name}`.trim();
-                  return (
-                    <Link key={friendId} href={`/tin-nhan/${friendId}`} passHref>
-                      <ConversationItem
-                        fm={{
-                          friendId,
-                          friendName,
-                          avatar_url: fm.avatar_url || '',
-                          content: '',
-                          sent_at: null,
-                          unreadCount: 0,
-                        } as any}
-                        onClick={() => {
-                          onSelectUser?.(friendId);
-                          onClose?.();
-                        }}
-                        onDeleteConversation={() => handleDeleteConversation(friendId)}
-                      />
-                    </Link>
-                  );
-                }
+                let friendId = fm.friendId ?? fm.id;
+                let friendName =
+                  "first_name" in fm
+                    ? `${fm.first_name} ${fm.last_name}`.trim()
+                    : fm.friendName;
 
-                const friendId = fm.friendId ?? fm.id;
+                const data = {
+                  friendId,
+                  friendName,
+                  avatar_url: fm.avatar_url || "",
+                  content: fm.content || "",
+                  sent_at: fm.sent_at || null,
+                  unreadCount: fm.unreadCount ?? 0,
+                } as any
+
                 return (
-                  <Link key={friendId} href={`/tin-nhan/${friendId}`} passHref>
-                    <ConversationItem
-                      fm={fm}
-                      onClick={() => {
-                        onSelectUser?.(friendId);
-                        onClose?.();
-                      }}
-                      onDeleteConversation={() => handleDeleteConversation(friendId)}
-                    />
-                  </Link>
+                  <ConversationItem
+                    key={friendId}
+                    fm={data}
+                    onClick={() => {
+                      router.push(`/tin-nhan/${friendId}`);
+                      onSelectUser?.(friendId);
+                      onClose?.();
+                    }}
+                    onDeleteConversation={() =>
+                      handleDeleteConversation(friendId)
+                    }
+                  />
                 );
               })
             )}
