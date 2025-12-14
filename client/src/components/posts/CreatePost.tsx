@@ -39,11 +39,11 @@ export default function CreatePost({
     setLoading(true);
 
     try {
-      // const { valid } = await checkValidationImg(imageFile);
-      // if (!valid) {
-      //   setLoading(false);
-      //   return;
-      // }
+      const { valid } = await checkValidationImg(imageFile);
+      if (!valid) {
+        setLoading(false);
+        return;
+      }
 
       //  Gọi API backend chính
       await postService.createPost({

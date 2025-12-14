@@ -24,7 +24,7 @@ export function useValidateImage() {
 
       if (["hentai", "porn", "sexy"].includes(result.class_name)) {
         if (currentUser) {
-          const message = `Hệ thống phát hiện ảnh bạn đăng có thể chứa nội dung nhạy cảm (${result.class_name}). Bài viết của bạn đã bị chặn không thể đăng.`;
+          const message = `Hệ thống phát hiện ảnh bạn đăng có thể chứa nội dung nhạy cảm . Bài viết của bạn đã bị chặn không thể đăng.`;
           await notificationService.sendNotification(
             currentUser.id,
             message,

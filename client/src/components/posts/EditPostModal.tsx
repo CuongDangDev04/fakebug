@@ -53,11 +53,11 @@ export default function EditPostModal({
 
     try {
       //  Gọi hook kiểm tra ảnh nếu có file mới
-      // const { valid, reason } = await checkValidationImg(file);
-      // if (!valid) {
-      //   setLoading(false);
-      //   return;
-      // }
+      const { valid, reason } = await checkValidationImg(file);
+      if (!valid) {
+        setLoading(false);
+        return;
+      }
 
       //  Cập nhật bài viết
       const res = await postService.updatePost(post.id, {
