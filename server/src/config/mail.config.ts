@@ -1,18 +1,18 @@
 import { MailerOptions } from '@nestjs-modules/mailer';
 import { config } from 'dotenv';
-config()
+config();
 
 export const mailConfig: MailerOptions = {
-    transport: {
-        service: 'gmail',
-        auth: {
-            user: process.env.MAIL_USER,
-            pass: process.env.MAIL_PASS
-
-        },
+  transport: {
+    host: 'smtp.gmail.com',
+    port: 587,
+    secure: false, // TLS
+    auth: {
+      user: process.env.MAIL_USER,
+      pass: process.env.MAIL_PASS, 
     },
-    defaults: {
-        from: '"FAKEBUG" <no-reply@yourdomain.com>',
-    },
-
+  },
+  defaults: {
+    from: '"FAKEBUG" <no-reply@gmail.com>',
+  },
 };
