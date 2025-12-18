@@ -16,7 +16,10 @@ export default function BlockedUserList() {
 
   const [unblockingId, setUnblockingId] = useState<number | null>(null);
 
-  // Load dữ liệu khi mount
+  const blockedByMe = blockedUsers.filter(
+    user => user.friendshipStatus === 'blocked_by_me'
+  );
+
   useEffect(() => {
     if (!hasLoaded) {
       loadBlockedUsers();
@@ -27,10 +30,10 @@ export default function BlockedUserList() {
     setUnblockingId(userId);
     try {
       await friendshipService.unblockUser(userId);
-              useFriendStore.getState().resetHasLoadedBlockedUsers();
-              useFriendStore.getState().resetHasLoadedFriends();
-              useFriendStore.getState().resetHasLoadedSuggestions()
-      // Cập nhật trong store: lọc bỏ user đã bỏ chặn
+      useFriendStore.getState().resetHasLoadedBlockedUsers();
+      useFriendStore.getState().resetHasLoadedFriends();
+      useFriendStore.getState().resetHasLoadedSuggestions();
+
       setBlockedUsers(blockedUsers.filter(u => u.id !== userId));
     } catch (error) {
       console.error('Lỗi khi bỏ chặn:', error);
@@ -63,9 +66,9 @@ export default function BlockedUserList() {
     </div>
   );
 
-  if (!blockedUsers.length) return (
+  if (!blockedByMe.length) return (
     <div className="flex items-center justify-center min-h-[120px] text-gray-500 dark:text-[#b0b3b8]">
-      Không có người dùng nào bị chặn.
+      Bạn chưa chặn người dùng nào.
     </div>
   );
 
@@ -74,8 +77,9 @@ export default function BlockedUserList() {
       <h2 className="text-base md:text-lg font-semibold mb-2 text-gray-900 dark:text-[#e4e6eb]">
         Danh sách đã chặn
       </h2>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {blockedUsers.map(user => (
+        {blockedByMe.map(user => (
           <div
             key={user.id}
             className="flex items-center justify-between p-4 bg-white dark:bg-dark-card rounded-lg"
@@ -91,17 +95,20 @@ export default function BlockedUserList() {
                   {user.firstName} {user.lastName}
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-dark-text-secondary">
-                  Đã bị chặn
+                  Bạn đã chặn người này
                 </p>
               </div>
             </div>
+
             <button
               onClick={() => confirmUnblockUser(user.id, user.firstName, user.lastName)}
               className="flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
               disabled={unblockingId === user.id}
             >
               <X className="w-4 h-4" />
-              <span>{unblockingId === user.id ? 'Đang bỏ chặn...' : 'Bỏ chặn'}</span>
+              <span>
+                {unblockingId === user.id ? 'Đang bỏ chặn...' : 'Bỏ chặn'}
+              </span>
             </button>
           </div>
         ))}

@@ -1,97 +1,123 @@
-'use client';
+"use client";
 
 import {
-  UserPlus, Mail, UserMinus, Clock, Check, X, MoreHorizontal, Flag
-} from 'lucide-react';
-import { useEffect, useState, useRef } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { ProfileService } from '@/services/profileService';
-import { friendshipService } from '@/services/friendshipService';
-import { userReportService } from '@/services/userReportService';
-import { useUserStore } from '@/stores/userStore';
-import SkeletonProfile from '../skeleton/SkeletonProfile';
-import UserFriendList from './UserFriendList';
-import OtherUserPosts from '../posts/OtherUserPosts';
-import Link from 'next/link';
-import type { ProfileResponse } from '@/types/profile';
-import type { FriendshipStatus } from '@/types/friendship';
-import { toast } from 'sonner';
-import { notificationService } from '@/services/notificationService';
-import { ConfirmDelete } from '../common/ui/ConfirmDelete';
-import { useFriendStore } from '@/stores/friendStore';
+  UserPlus,
+  Mail,
+  UserMinus,
+  Clock,
+  Check,
+  X,
+  MoreHorizontal,
+  Flag,
+} from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { ProfileService } from "@/services/profileService";
+import { friendshipService } from "@/services/friendshipService";
+import { userReportService } from "@/services/userReportService";
+import { useUserStore } from "@/stores/userStore";
+import SkeletonProfile from "../skeleton/SkeletonProfile";
+import UserFriendList from "./UserFriendList";
+import OtherUserPosts from "../posts/OtherUserPosts";
+import Link from "next/link";
+import type { ProfileResponse } from "@/types/profile";
+import type { FriendshipStatus } from "@/types/friendship";
+import { toast } from "sonner";
+import { notificationService } from "@/services/notificationService";
+import { ConfirmDelete } from "../common/ui/ConfirmDelete";
+import { useFriendStore } from "@/stores/friendStore";
 
-type TabType = 'posts' | 'friends' | 'photos';
+type TabType = "posts" | "friends" | "photos";
 
 export default function UserProfile() {
   const params = useParams();
   const userId = params?.userId as string;
   const tokenUserId = useUserStore((state) => state.user?.id);
-  const currentUser = useUserStore((state) => state?.user)
+  const currentUser = useUserStore((state) => state?.user);
   const [profileData, setProfileData] = useState<ProfileResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [friendshipStatus, setFriendshipStatus] = useState<FriendshipStatus | null>(null);
-  const [activeTab, setActiveTab] = useState<TabType>('posts');
+  const [friendshipStatus, setFriendshipStatus] =
+    useState<FriendshipStatus | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>("posts");
   const [isBlocking, setIsBlocking] = useState(false);
   const [isBlocked, setIsBlocked] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [isBlockedMe, setIsBlockedMe] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
   // Click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setShowDropdown(false);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   // Fetch profile
   useEffect(() => {
+    if (!userId || isBlockedMe) return;
 
     if (String(tokenUserId) === userId) {
-      router.push('/trang-ca-nhan');
+      router.push("/trang-ca-nhan");
       return;
     }
+
     const fetchProfile = async () => {
       try {
         setIsLoading(true);
         const data = await ProfileService.getOtherUserProfile(userId);
+        
         if (!data) {
-          router.push('/not-found');
+          router.push("/not-found");
           return;
         }
-        if (data) setProfileData(data);
-        else setError('Không thể tải thông tin profile');
-      } catch (err) {
-        setError('Đã có lỗi xảy ra khi tải profile');
+
+        setProfileData(data);
+      } catch {
+        setError("Đã có lỗi xảy ra khi tải profile");
       } finally {
         setIsLoading(false);
       }
     };
+
     fetchProfile();
-  }, [userId, tokenUserId, router]);
+  }, [userId, tokenUserId, router, isBlockedMe]);
 
   // Fetch friendship status
   useEffect(() => {
-    const fetchFriendshipStatus = async () => {
+    const checkStatus = async () => {
       try {
-        const response = await friendshipService.checkFriendshipStatus(Number(userId));
-        if (response) {
-          setFriendshipStatus(response.data);
-          // Nếu server trả về blocked, set isBlocked = true
-          if (response.data.status === 'blocked') {
-            setIsBlocked(true);
-          }
+        const res = await friendshipService.checkFriendshipStatus(
+          Number(userId)
+        );
+
+        if (!res) return;
+
+        const status = res.data.status;
+        setFriendshipStatus(res.data);
+
+        if (status === "blocked_me") {
+          setIsBlockedMe(true);
+          return;
         }
-      } catch (error) {
-        console.error('Error fetching friendship status:', error);
+
+        if (status === "blocked_by_me") {
+          setIsBlocked(true);
+        }
+      } catch (err) {
+        console.error(err);
       }
     };
-    if (userId) fetchFriendshipStatus();
+
+    if (userId) checkStatus();
   }, [userId]);
 
   // Friend actions
@@ -99,29 +125,41 @@ export default function UserProfile() {
     if (!userId) return;
     try {
       switch (friendshipStatus?.status) {
-        case 'not_friend':
+        case "not_friend":
           await friendshipService.sendFriendRequest(Number(userId));
           await notificationService.sendNotification(
             Number(userId),
             `Đã nhận lời mời kết bạn từ ${currentUser?.first_name} ${currentUser?.last_name}`,
             "/ban-be/loi-moi-ket-ban-da-nhan",
-            currentUser?.avatar_url || '/default_avatar'
+            currentUser?.avatar_url || "/default_avatar"
           );
-          setFriendshipStatus({ status: 'pending', message: 'Đã gửi lời mời kết bạn' });
+          setFriendshipStatus({
+            status: "pending",
+            message: "Đã gửi lời mời kết bạn",
+          });
           useFriendStore.getState().resetHasLoadedSentRequests();
 
           break;
-        case 'friend':
+        case "friend":
           await friendshipService.unfriend(Number(userId));
-          setFriendshipStatus({ status: 'not_friend', message: 'Chưa là bạn bè' });
+          setFriendshipStatus({
+            status: "not_friend",
+            message: "Chưa là bạn bè",
+          });
           break;
-        case 'pending':
+        case "pending":
           await friendshipService.cancelSentRequest(Number(userId));
-          setFriendshipStatus({ status: 'not_friend', message: 'Chưa là bạn bè' });
+          setFriendshipStatus({
+            status: "not_friend",
+            message: "Chưa là bạn bè",
+          });
           break;
-        case 'waiting':
-          await friendshipService.respondToRequest(friendshipStatus.friendshipId!, true);
-          setFriendshipStatus({ status: 'friend', message: 'Đã là bạn bè' });
+        case "waiting":
+          await friendshipService.respondToRequest(
+            friendshipStatus.friendshipId!,
+            true
+          );
+          setFriendshipStatus({ status: "friend", message: "Đã là bạn bè" });
           break;
       }
     } catch (err) {
@@ -154,7 +192,7 @@ export default function UserProfile() {
       useFriendStore.getState().resetHasLoadedBlockedUsers();
 
       setIsBlocked(false);
-      setFriendshipStatus({ status: 'not_friend', message: 'Chưa là bạn bè' });
+      setFriendshipStatus({ status: "not_friend", message: "Chưa là bạn bè" });
 
       toast.success("Đã bỏ chặn người dùng!");
     } catch (error) {
@@ -165,26 +203,28 @@ export default function UserProfile() {
   };
   const handleUnfriendWithConfirm = () => {
     ConfirmDelete({
-      title: 'Xác nhận huỷ kết bạn?',
-      description: 'Bạn có chắc chắn muốn huỷ kết bạn với người này?',
-      confirmText: 'Huỷ kết bạn',
-      cancelText: 'Đóng',
+      title: "Xác nhận huỷ kết bạn?",
+      description: "Bạn có chắc chắn muốn huỷ kết bạn với người này?",
+      confirmText: "Huỷ kết bạn",
+      cancelText: "Đóng",
       onConfirm: async () => {
         if (!userId) return;
         try {
           await friendshipService.unfriend(Number(userId));
-          setFriendshipStatus({ status: 'not_friend', message: 'Chưa là bạn bè' });
+          setFriendshipStatus({
+            status: "not_friend",
+            message: "Chưa là bạn bè",
+          });
           useFriendStore.getState().resetHasLoadedFriends();
           useFriendStore.getState().resetHasLoadedSuggestions();
 
-
-          toast.success('Đã huỷ kết bạn thành công');
+          toast.success("Đã huỷ kết bạn thành công");
         } catch (err) {
-          toast.error('Lỗi khi huỷ kết bạn');
+          toast.error("Lỗi khi huỷ kết bạn");
           console.error(err);
           throw err; // Để toast error của ConfirmDelete hiện lên
         }
-      }
+      },
     });
   };
   // Report user
@@ -199,7 +239,7 @@ export default function UserProfile() {
         Number(tokenUserId),
         `Đã gửi thành công báo cáo người dùng ${user.first_name} ${user.last_name}`,
         ``,
-        '/lg.png'
+        "/lg.png"
       );
     } catch (error) {
       toast.error("Có lỗi xảy ra khi báo cáo!");
@@ -207,48 +247,59 @@ export default function UserProfile() {
     setShowDropdown(false);
   };
 
-
   // Friend button render
   const renderFriendshipButton = () => {
     if (!friendshipStatus) return null;
 
     const base =
-      'inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full font-medium transition-colors text-sm';
+      "inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full font-medium transition-colors text-sm";
     const primary = `${base} bg-white hover:bg-gray-100 text-gray-900`;
     const danger = `${base} bg-red-600 hover:bg-red-700 text-white`;
 
-    if (isBlocked) {
+    if (friendshipStatus.status === "blocked_by_me") {
       return (
-        <button onClick={handleUnblockUser} className={primary} disabled={isBlocking}>
+        <button
+          onClick={handleUnblockUser}
+          className={primary}
+          disabled={isBlocking}
+        >
           <X className="w-4 h-4" />
           <span>Bỏ chặn</span>
         </button>
       );
     }
 
+    if (friendshipStatus.status === "blocked_me") {
+      return (
+        <div className="px-3 py-2 rounded-full bg-gray-200 dark:bg-gray-700 text-sm text-gray-600 dark:text-gray-300">
+          Bạn đã bị người này chặn
+        </div>
+      );
+    }
+
     switch (friendshipStatus.status) {
-      case 'not_friend':
+      case "not_friend":
         return (
           <button onClick={handleFriendAction} className={primary}>
             <UserPlus className="w-4 h-4" />
             <span>Kết bạn</span>
           </button>
         );
-      case 'friend':
+      case "friend":
         return (
           <button onClick={handleUnfriendWithConfirm} className={danger}>
             <UserMinus className="w-4 h-4" />
             <span>Hủy kết bạn</span>
           </button>
         );
-      case 'pending':
+      case "pending":
         return (
           <button onClick={handleFriendAction} className={primary}>
             <Clock className="w-4 h-4" />
             <span>Hủy lời mời</span>
           </button>
         );
-      case 'waiting':
+      case "waiting":
         return (
           <div className="flex flex-col sm:flex-row gap-2">
             <button onClick={handleFriendAction} className={primary}>
@@ -268,9 +319,9 @@ export default function UserProfile() {
 
   const renderTabContent = () => {
     switch (activeTab) {
-      case 'friends':
+      case "friends":
         return <UserFriendList userId={Number(userId)} />;
-      case 'photos':
+      case "photos":
         return (
           <div className="bg-white dark:bg-dark-card rounded-xl p-4">
             <h2 className="font-semibold mb-4 dark:text-[#e4e6eb]">Ảnh</h2>
@@ -299,7 +350,11 @@ export default function UserProfile() {
       {/* Cover */}
       <div className="relative bg-gray-200 dark:bg-dark-card">
         {user.cover_url ? (
-          <img src={user.cover_url} alt="Cover" className="w-full h-40 md:h-72 object-cover" />
+          <img
+            src={user.cover_url}
+            alt="Cover"
+            className="w-full h-40 md:h-72 object-cover"
+          />
         ) : (
           <div className="w-full h-40 md:h-60 bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400 text-sm">
             Chưa có ảnh bìa
@@ -312,7 +367,11 @@ export default function UserProfile() {
         <div className="flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-8">
           <div className="relative shrink-0 -mt-16 md:-mt-20">
             <div className="w-28 h-28 md:w-36 md:h-36 rounded-full ring-4 ring-white dark:ring-dark-bg overflow-hidden bg-gray-200">
-              <img src={user.avatar_url || '/default_avatar.png'} alt="Avatar" className="object-cover w-full h-full" />
+              <img
+                src={user.avatar_url || "/default_avatar.png"}
+                alt="Avatar"
+                className="object-cover w-full h-full"
+              />
             </div>
           </div>
 
@@ -320,7 +379,9 @@ export default function UserProfile() {
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
               {user.first_name} {user.last_name}
             </h1>
-            <p className="text-sm text-gray-600 dark:text-gray-400">{friends.total} bạn bè</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              {friends.total} bạn bè
+            </p>
             {user.bio && (
               <p className="mt-1 text-sm text-gray-800 dark:text-gray-300 whitespace-pre-line">
                 {user.bio}
@@ -358,7 +419,7 @@ export default function UserProfile() {
                       disabled={isBlocking}
                     >
                       <X className="w-4 h-4 text-red-500" />
-                      {isBlocking ? 'Đang chặn...' : 'Chặn người dùng'}
+                      {isBlocking ? "Đang chặn..." : "Chặn người dùng"}
                     </button>
                   </div>
                 )}
@@ -371,16 +432,17 @@ export default function UserProfile() {
       {/* Tabs */}
       <div className="bg-white dark:bg-dark-card shadow-sm overflow-x-auto scrollbar-hide">
         <div className="max-w-5xl mx-auto flex w-max md:w-full justify-around">
-          {['posts', 'friends'].map((tab) => (
+          {["posts", "friends"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab as TabType)}
-              className={`px-4 py-3 font-medium whitespace-nowrap ${activeTab === tab
-                ? 'text-blue-600 dark:text-[#4497f5]'
-                : 'text-gray-600 dark:text-[#b0b3b8] hover:text-gray-900 dark:hover:text-[#e4e6eb]'
-                }`}
+              className={`px-4 py-3 font-medium whitespace-nowrap ${
+                activeTab === tab
+                  ? "text-blue-600 dark:text-[#4497f5]"
+                  : "text-gray-600 dark:text-[#b0b3b8] hover:text-gray-900 dark:hover:text-[#e4e6eb]"
+              }`}
             >
-              {tab === 'posts' ? 'Bài viết' : tab === 'friends' ? 'Bạn bè' : ''}
+              {tab === "posts" ? "Bài viết" : tab === "friends" ? "Bạn bè" : ""}
               {activeTab === tab && (
                 <div className="h-[3px] bg-blue-600 dark:bg-[#4497f5] mt-1 rounded-full" />
               )}
@@ -391,15 +453,17 @@ export default function UserProfile() {
 
       {/* Content */}
       <div className="w-full mx-auto sm:px-24">
-        {activeTab === 'posts' ? (
+        {activeTab === "posts" ? (
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Friends List */}
             <div className="w-full lg:max-w-md">
               <div className="bg-white dark:bg-dark-card rounded-xl p-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-semibold dark:text-[#e4e6eb]">Bạn bè · {friends.total}</h2>
+                  <h2 className="font-semibold dark:text-[#e4e6eb]">
+                    Bạn bè · {friends.total}
+                  </h2>
                   <button
-                    onClick={() => setActiveTab('friends')}
+                    onClick={() => setActiveTab("friends")}
                     className="text-sm text-blue-600 dark:text-[#4497f5]"
                   >
                     Xem tất cả
@@ -414,7 +478,10 @@ export default function UserProfile() {
                     >
                       <div className="aspect-square rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700">
                         <img
-                          src={friend.avatar_url || `https://i.pravatar.cc/300?img=${friend.id}`}
+                          src={
+                            friend.avatar_url ||
+                            `https://i.pravatar.cc/300?img=${friend.id}`
+                          }
                           alt={`${friend.first_name} ${friend.last_name}`}
                           className="object-cover w-full h-full group-hover:scale-105 transition duration-300"
                         />

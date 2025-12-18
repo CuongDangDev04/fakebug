@@ -49,7 +49,7 @@ export interface FriendSuggestionsResponse {
   suggestions: FriendSuggestion[];
 }
 
-export type FriendshipStatusType = 'not_friend' | 'blocked' | 'friend' | 'pending' | 'waiting';
+export type FriendshipStatusType = 'not_friend' | 'blocked' | 'friend' | 'pending' | 'waiting' |'blocked_by_me' |'blocked_me';
 
 export interface FriendshipStatus {
   status: FriendshipStatusType;
@@ -87,4 +87,4 @@ export interface StatusMap {
     [key: number]: string;
 }
 
-export type FriendshipStatuss = 'FRIEND' | 'NOT_FRIEND' | 'PENDING_SENT' | 'PENDING_RECEIVED';
+export type FriendshipStatuss = 'FRIEND' | 'NOT_FRIEND' | 'PENDING_SENT' | 'PENDING_RECEIVED' |'blocked_me';

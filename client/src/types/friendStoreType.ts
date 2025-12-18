@@ -4,8 +4,10 @@ export interface Friend {
   lastName: string;
   avatar?: string;
   mutualFriendsCount?: number;
+    friendshipStatus?: FriendshipStatus;
+  blockedBy?: number | null;
 }
-
+export type FriendshipStatus = 'blocked_by_me' | 'blocked_me';
 export interface FriendRequest {
   id: number;
   from?: Friend; // dùng cho receivedRequests
