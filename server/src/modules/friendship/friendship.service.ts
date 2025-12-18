@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Friendship } from 'src/entities/friendship.entity';
 import { User } from 'src/entities/user.entity';
@@ -11,11 +15,13 @@ export class FriendshipService {
     private friendshipRepo: Repository<Friendship>,
     @InjectRepository(User)
     private userRepo: Repository<User>,
-  ) { }
+  ) {}
   //gửi lời mời kb
   async sendFriendRequest(senderId: number, receiverId: number) {
     if (senderId === receiverId) {
-      throw new BadRequestException('Bạn không thể gửi lời mời kết bạn cho chính mình.');
+      throw new BadRequestException(
+        'Bạn không thể gửi lời mời kết bạn cho chính mình.',
+      );
     }
 
     const sender = await this.userRepo.findOne({ where: { id: senderId } });
@@ -34,11 +40,15 @@ export class FriendshipService {
     });
     if (existing) {
       if (existing.status === 'blocked') {
-        throw new BadRequestException('Bạn không thể gửi lời mời vì đã bị chặn hoặc đã chặn người này.');
+        throw new BadRequestException(
+          'Bạn không thể gửi lời mời vì đã bị chặn hoặc đã chặn người này.',
+        );
       }
 
       if (existing.status === 'pending') {
-        throw new BadRequestException('Lời mời kết bạn đã được gửi, hãy chờ phản hồi.');
+        throw new BadRequestException(
+          'Lời mời kết bạn đã được gửi, hãy chờ phản hồi.',
+        );
       }
 
       if (existing.status === 'accepted') {
@@ -67,11 +77,15 @@ export class FriendshipService {
         created_at: savedFriendship.created_at,
         senderId: sender.id,
         receiverId: receiver.id,
-      }
+      },
     };
   }
   //phản hồi lời mời kb
-  async respondFriendRequest(requestId: number, userId: number, accept: boolean) {
+  async respondFriendRequest(
+    requestId: number,
+    userId: number,
+    accept: boolean,
+  ) {
     const request = await this.friendshipRepo.findOne({
       where: { id: requestId },
       relations: ['userTwo'],
@@ -109,9 +123,11 @@ export class FriendshipService {
       relations: ['userOne', 'userTwo'],
     });
 
-    const friends = friendships.map(friendship => {
+    const friends = friendships.map((friendship) => {
       const friend =
-        friendship.userOne.id === userId ? friendship.userTwo : friendship.userOne;
+        friendship.userOne.id === userId
+          ? friendship.userTwo
+          : friendship.userOne;
 
       return {
         id: friend.id,
@@ -131,76 +147,94 @@ export class FriendshipService {
     const friendship = await this.friendshipRepo.findOne({
       where: [
         {
-          userOne: { id: userId }, userTwo: { id: targerId }, status: 'accepted'
+          userOne: { id: userId },
+          userTwo: { id: targerId },
+          status: 'accepted',
         },
         {
-          userOne: { id: targerId }, userTwo: { id: userId }, status: 'accepted'
-        }
-      ]
-    })
+          userOne: { id: targerId },
+          userTwo: { id: userId },
+          status: 'accepted',
+        },
+      ],
+    });
     if (!friendship) {
-      throw new NotFoundException("Hai người không phải bạn bè")
+      throw new NotFoundException('Hai người không phải bạn bè');
     }
-    await this.friendshipRepo.remove(friendship)
+    await this.friendshipRepo.remove(friendship);
     return {
-      message: "Đã huỷ kết bạn thành công"
-    }
+      message: 'Đã huỷ kết bạn thành công',
+    };
   }
   async blockUser(requestId: number, targetId: number) {
     if (requestId === targetId) {
-      throw new BadRequestException("Không thể tự chặn chính mình");
+      throw new BadRequestException('Không thể tự chặn chính mình');
     }
 
     const requester = await this.userRepo.findOne({ where: { id: requestId } });
     const target = await this.userRepo.findOne({ where: { id: targetId } });
 
     if (!requester || !target) {
-      throw new NotFoundException("Người dùng không tồn tại");
+      throw new NotFoundException('Người dùng không tồn tại');
     }
 
     let friendship = await this.friendshipRepo.findOne({
       where: [
         { userOne: { id: requestId }, userTwo: { id: targetId } },
-        { userOne: { id: targetId }, userTwo: { id: requestId } }
+        { userOne: { id: targetId }, userTwo: { id: requestId } },
       ],
       relations: ['userOne', 'userTwo'],
     });
 
     if (friendship) {
-      if (friendship.status === 'blocked') {
-        throw new BadRequestException("Bạn đã chặn người này trước đó");
+      if (
+        friendship.status === 'blocked' &&
+        friendship.blockedBy === requestId
+      ) {
+        throw new BadRequestException('Bạn đã chặn người này trước đó');
       }
 
       friendship.status = 'blocked';
+      friendship.blockedBy = requestId;
     } else {
       friendship = this.friendshipRepo.create({
-        userOne: requester!,
-        userTwo: target!,
+        userOne: requester,
+        userTwo: target,
         status: 'blocked',
+        blockedBy: requestId,
       });
     }
 
     await this.friendshipRepo.save(friendship);
     return { message: 'Đã chặn người dùng thành công' };
   }
+
   async unblockUser(requestId: number, targetId: number) {
     const friendship = await this.friendshipRepo.findOne({
       where: [
-        { userOne: { id: requestId }, userTwo: { id: targetId }, status: 'blocked' },
-        { userOne: { id: targetId }, userTwo: { id: requestId }, status: 'blocked' },
+        {
+          userOne: { id: requestId },
+          userTwo: { id: targetId },
+          status: 'blocked',
+          blockedBy: requestId,
+        },
+        {
+          userOne: { id: targetId },
+          userTwo: { id: requestId },
+          status: 'blocked',
+          blockedBy: requestId,
+        },
       ],
-      relations: ['userOne', 'userTwo'],
     });
 
     if (!friendship) {
-      throw new NotFoundException("Không có người dùng bị chặn");
+      throw new NotFoundException('Bạn chưa chặn người này');
     }
 
     await this.friendshipRepo.remove(friendship);
-    return {
-      message: "Đã bỏ chặn người dùng",
-    };
+    return { message: 'Đã bỏ chặn người dùng' };
   }
+
   //danh sách lời mời kết bạn đã nhận
   async getReceivedFriendRequests(userId: number) {
     const requests = await this.friendshipRepo.find({
@@ -211,7 +245,7 @@ export class FriendshipService {
       relations: ['userOne'],
     });
 
-    const formatted = requests.map(r => ({
+    const formatted = requests.map((r) => ({
       id: r.id,
       from: {
         id: r.userOne.id,
@@ -237,7 +271,7 @@ export class FriendshipService {
       relations: ['userTwo'],
     });
 
-    const formatted = requests.map(r => ({
+    const formatted = requests.map((r) => ({
       id: r.id,
       to: {
         id: r.userTwo.id,
@@ -250,7 +284,7 @@ export class FriendshipService {
     return {
       total: formatted.length,
       requests: formatted,
-    }
+    };
   }
   //Hủy lời mời kết bạn đã gửi
   async cancelSentRequest(senderId: number, receiverId: number) {
@@ -263,12 +297,12 @@ export class FriendshipService {
     });
 
     if (!request) {
-      throw new NotFoundException("Không tìm thấy lời mời đã gửi");
+      throw new NotFoundException('Không tìm thấy lời mời đã gửi');
     }
 
     await this.friendshipRepo.remove(request);
     return {
-      message: "Đã hủy lời mời kết bạn",
+      message: 'Đã hủy lời mời kết bạn',
     };
   }
   // Helper method để lấy danh sách ID bạn bè
@@ -281,33 +315,37 @@ export class FriendshipService {
       relations: ['userOne', 'userTwo'],
     });
 
-    return friendships.map(friendship =>
-      friendship.userOne.id === userId ? friendship.userTwo.id : friendship.userOne.id
+    return friendships.map((friendship) =>
+      friendship.userOne.id === userId
+        ? friendship.userTwo.id
+        : friendship.userOne.id,
     );
   }
   // Lấy danh sách bạn chung
   async getMutualFriends(userId: number, targetId: number) {
     // Lấy danh sách bạn của người dùng hiện tại
     const userFriends = await this.getFriendIds(userId);
-    // Lấy danh sách bạn của người dùng target 
+    // Lấy danh sách bạn của người dùng target
     const targetFriends = await this.getFriendIds(targetId);
 
     // Tìm các ID chung giữa 2 danh sách
-    const mutualFriendIds = userFriends.filter(id => targetFriends.includes(id));
+    const mutualFriendIds = userFriends.filter((id) =>
+      targetFriends.includes(id),
+    );
 
     // Lấy thông tin chi tiết của các bạn chung
     const mutualFriends = await this.userRepo.findByIds(mutualFriendIds);
 
-    const formatted = mutualFriends.map(friend => ({
+    const formatted = mutualFriends.map((friend) => ({
       id: friend.id,
       firstName: friend.first_name,
       lastName: friend.last_name,
-      avatar: friend.avatar_url
+      avatar: friend.avatar_url,
     }));
 
     return {
       total: formatted.length,
-      friends: formatted
+      friends: formatted,
     };
   }
   // Gợi ý kết bạn dựa trên bạn chung
@@ -326,29 +364,31 @@ export class FriendshipService {
       relations: ['userOne', 'userTwo'],
     });
 
-    const excludedIds = excludedUsers.map(friendship =>
-      friendship.userOne.id === userId ? friendship.userTwo.id : friendship.userOne.id
+    const excludedIds = excludedUsers.map((friendship) =>
+      friendship.userOne.id === userId
+        ? friendship.userTwo.id
+        : friendship.userOne.id,
     );
 
     // Lấy danh sách bạn của bạn (cấp 2)
     const friendsOfFriends = await Promise.all(
-      currentFriends.map(friendId => this.getFriendIds(friendId))
+      currentFriends.map((friendId) => this.getFriendIds(friendId)),
     );
 
     // Gộp và lọc danh sách gợi ý
-    const allPotentialFriends = [...new Set(friendsOfFriends.flat())]
-      .filter(id =>
+    const allPotentialFriends = [...new Set(friendsOfFriends.flat())].filter(
+      (id) =>
         id !== userId &&
         !currentFriends.includes(id) &&
-        !excludedIds.includes(id)
-      );
+        !excludedIds.includes(id),
+    );
 
     // Tính số lượng bạn chung và lấy thông tin người dùng
     const suggestions = await Promise.all(
       allPotentialFriends.map(async (suggestedId) => {
         const [mutualFriends, user] = await Promise.all([
           this.getMutualFriends(userId, suggestedId),
-          this.userRepo.findOne({ where: { id: suggestedId } })
+          this.userRepo.findOne({ where: { id: suggestedId } }),
         ]);
 
         if (!user) return null;
@@ -358,9 +398,9 @@ export class FriendshipService {
           firstName: user.first_name,
           lastName: user.last_name,
           avatar: user.avatar_url,
-          mutualFriendsCount: mutualFriends.total
+          mutualFriendsCount: mutualFriends.total,
         };
-      })
+      }),
     );
 
     // Lọc và sắp xếp kết quả
@@ -370,14 +410,14 @@ export class FriendshipService {
 
     return {
       total: validSuggestions.length,
-      suggestions: validSuggestions
+      suggestions: validSuggestions,
     };
   }
   async checkFriendshipStatus(currentUserId: number, targetUserId: number) {
     const friendship = await this.friendshipRepo.findOne({
       where: [
         { userOne: { id: currentUserId }, userTwo: { id: targetUserId } },
-        { userOne: { id: targetUserId }, userTwo: { id: currentUserId } }
+        { userOne: { id: targetUserId }, userTwo: { id: currentUserId } },
       ],
       relations: ['userOne', 'userTwo'],
     });
@@ -385,22 +425,29 @@ export class FriendshipService {
     if (!friendship) {
       return {
         status: 'not_friend',
-        message: 'Chưa là bạn bè'
+        message: 'Chưa là bạn bè',
       };
     }
 
     if (friendship.status === 'blocked') {
-      return {
-        status: 'blocked',
-        message: 'Đã bị chặn hoặc đã chặn'
-      };
+      if (friendship.blockedBy === currentUserId) {
+        return {
+          status: 'blocked_by_me',
+          message: 'Bạn đã chặn người này',
+        };
+      } else {
+        return {
+          status: 'blocked_me',
+          message: 'Bạn đã bị người này chặn',
+        };
+      }
     }
 
     if (friendship.status === 'accepted') {
       return {
         status: 'friend',
         message: 'Đã là bạn bè',
-        friendshipId: friendship.id
+        friendshipId: friendship.id,
       };
     }
 
@@ -409,13 +456,13 @@ export class FriendshipService {
         return {
           status: 'pending',
           message: 'Đã gửi lời mời kết bạn',
-          friendshipId: friendship.id
+          friendshipId: friendship.id,
         };
       } else {
         return {
           status: 'waiting',
           message: 'Đã nhận được lời mời kết bạn',
-          friendshipId: friendship.id
+          friendshipId: friendship.id,
         };
       }
     }
@@ -429,22 +476,30 @@ export class FriendshipService {
       relations: ['userOne', 'userTwo'],
     });
 
-    const friends = await Promise.all(friendships.map(async (friendship) => {
-      const friend = friendship.userOne.id === targetUserId ? friendship.userTwo : friendship.userOne;
-      const mutualFriends = await this.getMutualFriends(targetUserId, friend.id);
-      return {
-        id: friend.id,
-        firstName: friend.first_name,
-        lastName: friend.last_name,
-        avatar: friend.avatar_url,
-        mutualCount: mutualFriends.total,
-        friendshipStatus: 'FRIEND'
-      };
-    }));
+    const friends = await Promise.all(
+      friendships.map(async (friendship) => {
+        const friend =
+          friendship.userOne.id === targetUserId
+            ? friendship.userTwo
+            : friendship.userOne;
+        const mutualFriends = await this.getMutualFriends(
+          targetUserId,
+          friend.id,
+        );
+        return {
+          id: friend.id,
+          firstName: friend.first_name,
+          lastName: friend.last_name,
+          avatar: friend.avatar_url,
+          mutualCount: mutualFriends.total,
+          friendshipStatus: 'FRIEND',
+        };
+      }),
+    );
 
     return {
       total: friends.length,
-      friends
+      friends,
     };
   }
 
@@ -454,21 +509,31 @@ export class FriendshipService {
         const friendship = await this.friendshipRepo.findOne({
           where: [
             { userOne: { id: currentUserId }, userTwo: { id: targetId } },
-            { userOne: { id: targetId }, userTwo: { id: currentUserId } }
+            { userOne: { id: targetId }, userTwo: { id: currentUserId } },
           ],
           relations: ['userOne', 'userTwo'],
         });
 
-        const mutualFriends = await this.getMutualFriends(currentUserId, targetId);
+        const mutualFriends = await this.getMutualFriends(
+          currentUserId,
+          targetId,
+        );
         const user = await this.userRepo.findOne({ where: { id: targetId } });
 
-        let status: 'FRIEND' | 'NOT_FRIEND' | 'PENDING_SENT' | 'PENDING_RECEIVED' = 'NOT_FRIEND';
+        let status:
+          | 'FRIEND'
+          | 'NOT_FRIEND'
+          | 'PENDING_SENT'
+          | 'PENDING_RECEIVED' = 'NOT_FRIEND';
 
         if (friendship) {
           if (friendship.status === 'accepted') {
             status = 'FRIEND';
           } else if (friendship.status === 'pending') {
-            status = friendship.userOne.id === currentUserId ? 'PENDING_SENT' : 'PENDING_RECEIVED';
+            status =
+              friendship.userOne.id === currentUserId
+                ? 'PENDING_SENT'
+                : 'PENDING_RECEIVED';
           }
         }
 
@@ -478,42 +543,48 @@ export class FriendshipService {
           lastName: user?.last_name,
           avatar: user?.avatar_url,
           mutualCount: mutualFriends.total,
-          friendshipStatus: status
+          friendshipStatus: status,
         };
-      })
+      }),
     );
 
     return friendshipStatuses;
   }
 
   async getBlockedUsers(userId: number) {
-    // Lấy tất cả các mối quan hệ mà userId là người chặn hoặc bị chặn với status 'blocked'
-    const blockedFriendships = await this.friendshipRepo.find({
-      where: [
-        { userOne: { id: userId }, status: 'blocked' },
-        { userTwo: { id: userId }, status: 'blocked' },
-      ],
-      relations: ['userOne', 'userTwo'],
-    });
+  const blockedFriendships = await this.friendshipRepo.find({
+    where: [
+      { userOne: { id: userId }, status: 'blocked' },
+      { userTwo: { id: userId }, status: 'blocked' },
+    ],
+    relations: ['userOne', 'userTwo'], // ❗ KHÔNG có blockedBy
+  });
 
-    // Lấy user bị chặn (không phải userId)
-    const blockedUsers = blockedFriendships.map(f =>
-      f.userOne.id === userId ? f.userTwo : f.userOne
-    );
+  const formatted = blockedFriendships.map((f) => {
+    const otherUser =
+      f.userOne.id === userId ? f.userTwo : f.userOne;
 
-    const formatted = blockedUsers.map(user => ({
-      id: user.id,
-      firstName: user.first_name,
-      lastName: user.last_name,
-      avatar: user.avatar_url,
-    }));
+    const isBlockedByMe = f.blockedBy === userId;
 
     return {
-      total: formatted.length,
-      blocked: formatted,
+      id: otherUser.id,
+      firstName: otherUser.first_name,
+      lastName: otherUser.last_name,
+      avatar: otherUser.avatar_url,
+
+      blockedBy: f.blockedBy, // number
+      friendshipStatus: isBlockedByMe
+        ? 'blocked_by_me'
+        : 'blocked_me',
     };
-  }
-  
+  });
+
+  return {
+    total: formatted.length,
+    blocked: formatted,
+  };
+}
+
   async getMyFriends(userId: number) {
     const friendships = await this.friendshipRepo.find({
       where: [
@@ -523,9 +594,11 @@ export class FriendshipService {
       relations: ['userOne', 'userTwo'],
     });
 
-    return friendships.map(friendship => {
+    return friendships.map((friendship) => {
       const friend =
-        friendship.userOne.id === userId ? friendship.userTwo : friendship.userOne;
+        friendship.userOne.id === userId
+          ? friendship.userTwo
+          : friendship.userOne;
 
       return {
         id: friend.id,
@@ -535,5 +608,4 @@ export class FriendshipService {
       };
     });
   }
-
 }

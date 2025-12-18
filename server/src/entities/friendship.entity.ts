@@ -21,6 +21,9 @@ export class Friendship {
   @Column({ type: 'enum', enum: ['pending', 'accepted', 'blocked'], default: 'pending' })
   status: 'pending' | 'accepted' | 'blocked';
 
+  @Column({ type: 'int', nullable: true })
+  blockedBy: number | null;
+  
   @CreateDateColumn()
   created_at: Date;
 }
