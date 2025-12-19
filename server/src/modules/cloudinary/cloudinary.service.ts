@@ -12,19 +12,31 @@ export class CloudinaryService {
         });
     }
 
-    async uploadImage(file: Express.Multer.File, folder: string): Promise<string> {
-        const result: UploadApiResponse = await new Promise((resolve, reject) => {
-            cloudinary.uploader.upload_stream(
-                { folder },
-                (error, result) => {
-                    if (error) reject(error);
-                    else if (result) resolve(result);
-                    else reject(new Error('No result returned from Cloudinary'));
+    async uploadImage(
+    file: Express.Multer.File,
+    folder: string,
+  ): Promise<{ url: string; publicId: string }> {
+    const result: UploadApiResponse = await new Promise((resolve, reject) => {
+      cloudinary.uploader
+        .upload_stream({ folder }, (error, result) => {
+          if (error) reject(error);
+          else if (result) resolve(result);
+          else reject(new Error('No result returned from Cloudinary'));
+        })
+        .end(file.buffer);
+    });
 
-                },
-            ).end(file.buffer);
-        });
+    return {
+      url: result.secure_url,
+      publicId: result.public_id,
+    };
+  }
 
-        return result.secure_url;
-    }
+  /**
+   * Xóa ảnh trên Cloudinary bằng publicId (lấy từ DB)
+   */
+  async deleteImage(publicId: string): Promise<void> {
+    await cloudinary.uploader.destroy(publicId);
+  }
+
 }

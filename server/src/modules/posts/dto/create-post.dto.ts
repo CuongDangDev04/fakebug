@@ -20,4 +20,6 @@ export class CreatePostDto {
   @IsOptional()
   @IsEnum(['private', 'friends', 'public'])
   privacy?: 'private' | 'friends' | 'public';
+
+  isAppeal?: boolean | string;
 }

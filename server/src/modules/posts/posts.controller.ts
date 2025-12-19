@@ -26,30 +26,29 @@ import { RolesGuard } from 'src/common/guards/roles.guard';
 
 @Controller('posts')
 export class PostController {
-  constructor(private readonly postService: PostService) { }
+  constructor(private readonly postService: PostService) {}
 
   @HttpPost()
-  @UseInterceptors(FileInterceptor('file'))  // 'file' là key của FormData
+  @UseInterceptors(FileInterceptor('file')) // 'file' là key của FormData
   createPost(
     @Body() createPostDto: CreatePostDto,
-    @UploadedFile() file: Express.Multer.File
+    @UploadedFile() file: Express.Multer.File,
   ) {
     return this.postService.create(createPostDto, file);
   }
-
 
   @UseGuards(JwtAuthGuard)
   @Get('private')
   getPrivatePosts(
     @Req() req,
     @Query('offset') offset: string,
-    @Query('limit') limit: string
+    @Query('limit') limit: string,
   ) {
     const userId = req.user.userId;
     return this.postService.getPrivatePosts(
       userId,
       parseInt(offset) || 0,
-      parseInt(limit) || 5
+      parseInt(limit) || 5,
     );
   }
 
@@ -58,13 +57,13 @@ export class PostController {
   getFriendPosts(
     @Req() req,
     @Query('offset') offset: string,
-    @Query('limit') limit: string
+    @Query('limit') limit: string,
   ) {
     const userId = req.user.userId;
     return this.postService.getFriendPosts(
       userId,
       parseInt(offset) || 0,
-      parseInt(limit) || 5
+      parseInt(limit) || 5,
     );
   }
 
@@ -73,33 +72,37 @@ export class PostController {
   getAllVisiblePosts(
     @Req() req,
     @Query('offset') offset: string,
-    @Query('limit') limit: string
+    @Query('limit') limit: string,
   ) {
     const userId = req.user.userId;
     return this.postService.getAllVisiblePosts(
       userId,
       parseInt(offset) || 0,
-      parseInt(limit) || 5
+      parseInt(limit) || 5,
     );
   }
-  
+
   @UseGuards(JwtAuthGuard)
   @Get('public')
   getPublicPosts(
     @Req() req,
     @Query('offset') offset: string,
-    @Query('limit') limit: string
+    @Query('limit') limit: string,
   ) {
     return this.postService.getPublicPosts(
       req.user.userId,
       parseInt(offset) || 0,
-      parseInt(limit) || 5
+      parseInt(limit) || 5,
     );
   }
 
   @UseGuards(JwtAuthGuard)
   @Get('mypost')
-  getMyPost(@Req() req, @Query('offset') offset: string, @Query('limit') limit: string) {
+  getMyPost(
+    @Req() req,
+    @Query('offset') offset: string,
+    @Query('limit') limit: string,
+  ) {
     const userId = req.user.userId;
     const offsetNumber = parseInt(offset) || 0;
     const limitNumber = parseInt(limit) || 5;
@@ -107,7 +110,11 @@ export class PostController {
   }
   @UseGuards(JwtAuthGuard)
   @Post('report')
-  reportPost(@Body('postId') postId: number, @Body('reason') reason: string, @Req() req) {
+  reportPost(
+    @Body('postId') postId: number,
+    @Body('reason') reason: string,
+    @Req() req,
+  ) {
     const reporterId = req.user.userId; // Lấy từ JWT
     return this.postService.reportPost({ postId, reason }, reporterId);
   }
@@ -122,8 +129,13 @@ export class PostController {
   ) {
     const offsetNumber = parseInt(offset) || 0;
     const limitNumber = parseInt(limit) || 5;
-    const viewerId = req.user.userId
-    return await this.postService.getPostsOfOtherUser(viewerId,userId, offsetNumber, limitNumber);
+    const viewerId = req.user.userId;
+    return await this.postService.getPostsOfOtherUser(
+      viewerId,
+      userId,
+      offsetNumber,
+      limitNumber,
+    );
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -139,13 +151,12 @@ export class PostController {
     return this.postService.getAllPostReport(offset, limitNumber);
   }
 
-
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Patch('reports/:id/resolve')
   @Roles('admin')
   async resolveReport(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: { action: 'ignore' | 'remove' }
+    @Body() body: { action: 'ignore' | 'remove' },
   ) {
     return this.postService.resolveReport(id, body.action);
   }
@@ -170,15 +181,43 @@ export class PostController {
   async getPostPrivacyCount() {
     return await this.postService.getPostCountByPrivacy();
   }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Get('appeals')
+  getAllPostAppeals(
+    @Query('page') page: string = '1',
+    @Query('limit') limit: string = '10',
+  ) {
+    const pageNumber = parseInt(page, 10);
+    const limitNumber = parseInt(limit, 10);
+    const offset = (pageNumber - 1) * limitNumber;
+
+    return this.postService.getAllPostAppeals(offset, limitNumber);
+  }
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Patch('appeals/:id/approve')
+  approvePostAppeal(@Param('id', ParseIntPipe) id: number) {
+    return this.postService.approvePostAppeal(id);
+  }
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Patch('appeals/:id/reject')
+  rejectPostAppeal(@Param('id', ParseIntPipe) id: number) {
+    return this.postService.rejectPostAppeal(id);
+  }
+
   @HttpPost(':id/share')
   @UseGuards(JwtAuthGuard)
   async sharePost(
     @Param('id') id: number,
     @Req() req,
-    @Body() body: { content: string; privacy: 'public' | 'private' | 'friends' }
+    @Body()
+    body: { content: string; privacy: 'public' | 'private' | 'friends' },
   ) {
     const userId = req.user.userId;
-    console.log('userId', userId)
+    console.log('userId', userId);
 
     const dto: CreatePostDto = {
       userId,
@@ -189,8 +228,6 @@ export class PostController {
 
     return this.postService.create(dto);
   }
-
-
 
   @UseGuards(JwtAuthGuard)
   @Delete(':id')
@@ -204,7 +241,7 @@ export class PostController {
   }
 
   @Put(':id')
-  @UseInterceptors(FileInterceptor('file'))  // giống create
+  @UseInterceptors(FileInterceptor('file')) // giống create
   updatePost(
     @Param('id') id: number,
     @Body() updatePostDto: CreatePostDto,
@@ -212,5 +249,4 @@ export class PostController {
   ) {
     return this.postService.update(Number(id), updatePostDto, file);
   }
-
 }

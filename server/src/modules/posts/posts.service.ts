@@ -33,12 +33,21 @@ export class PostService {
       throw new NotFoundException('User không tồn tại');
     }
 
-    let mediaUrl: string | undefined = undefined;
+    // 1️⃣ Upload ảnh (nếu có)
+    let mediaUrl: string | null = null;
+    let mediaPublicId: string | null = null;
 
     if (file) {
-      mediaUrl = await this.cloudinaryService.uploadImage(file, 'posts');
+      const uploadResult = await this.cloudinaryService.uploadImage(
+        file,
+        'posts',
+      );
+
+      mediaUrl = uploadResult.url;
+      mediaPublicId = uploadResult.publicId;
     }
 
+    // 2️⃣ Xử lý share post
     let originalPost: Post | undefined;
 
     if (dto.originalPostId) {
@@ -54,11 +63,16 @@ export class PostService {
       originalPost = foundOriginal;
     }
 
+    // 3️⃣ Quyết định trạng thái post
+    const isAppeal = dto.isAppeal === true || dto.isAppeal === 'true';
+
     const newPost = this.postRepo.create({
       user,
       content: dto.content,
       media_url: mediaUrl,
-      privacy: dto.privacy || 'friends',
+      media_public_id: mediaPublicId,
+      privacy: isAppeal ? 'private' : dto.privacy || 'friends',
+      status: isAppeal ? 'pending_appeal' : 'active',
       originalPost,
       original_post_id: originalPost?.id,
     });
@@ -91,55 +105,55 @@ export class PostService {
     });
 
     if (!post) {
-      console.log('Bài viết không tồn tại');
       throw new NotFoundException('Bài viết không tồn tại');
     }
 
-    console.log('Bài viết tìm được:', {
-      id: post.id,
-      userId: post.user.id,
-      currentContent: post.content,
-      currentMediaUrl: post.media_url,
-    });
-
     if (dto.userId && post.user.id !== Number(dto.userId)) {
-      console.log('Người dùng không có quyền chỉnh sửa bài viết này');
       throw new BadRequestException(
         'Bạn không có quyền chỉnh sửa bài viết này',
       );
     }
 
-    // Xử lý ảnh
+    // 1️⃣ Upload ảnh mới
     if (file) {
-      console.log('Đang upload file mới lên Cloudinary...');
-      post.media_url = await this.cloudinaryService.uploadImage(file, 'posts');
-      console.log('File mới đã upload, media_url:', post.media_url);
-    } else if (dto.removeImage) {
-      console.log('Người dùng yêu cầu xóa ảnh khỏi bài viết.');
-      post.media_url = null;
+      // ❗ Xóa ảnh cũ trước
+      if (post.media_public_id) {
+        await this.cloudinaryService.deleteImage(post.media_public_id);
+      }
+
+      const uploadResult = await this.cloudinaryService.uploadImage(
+        file,
+        'posts',
+      );
+
+      post.media_url = uploadResult.url;
+      post.media_public_id = uploadResult.publicId;
     }
 
-    // Cập nhật nội dung
+    // 2️⃣ Người dùng yêu cầu xóa ảnh
+    if (!file && dto.removeImage === true) {
+      if (post.media_public_id) {
+        await this.cloudinaryService.deleteImage(post.media_public_id);
+      }
+
+      post.media_url = null;
+      post.media_public_id = null;
+    }
+
+    // 3️⃣ Update nội dung
     if (dto.content !== undefined) {
-      console.log('Đang cập nhật nội dung bài viết...');
       post.content = dto.content;
     }
+
     if (dto.privacy) {
-      console.log('Đang cập nhật quyền riêng tư...');
       post.privacy = dto.privacy;
     }
 
-    console.log('Dữ liệu bài viết sau khi cập nhật:', {
-      content: post.content,
-      media_url: post.media_url,
-    });
-
     const savedPost = await this.postRepo.save(post);
-    console.log('Đã lưu bài viết thành công:', savedPost);
 
     return this.postRepo.findOne({
       where: { id: savedPost.id },
-      relations: ['user', 'comments', 'reactions'], // Trả về dữ liệu đầy đủ
+      relations: ['user', 'comments', 'reactions'],
     });
   }
 
@@ -412,6 +426,11 @@ export class PostService {
       throw new BadRequestException('Bạn không có quyền xóa bài viết này');
     }
 
+    // ❗ Không xóa ảnh nếu là post share
+    if (!post.original_post_id && post.media_public_id) {
+      await this.cloudinaryService.deleteImage(post.media_public_id);
+    }
+
     await this.postRepo.remove(post);
 
     return { message: 'Xóa bài viết thành công' };
@@ -675,5 +694,85 @@ export class PostService {
 
     const posts = await qb.getMany();
     return posts.map((post) => this.formatPostWithReactions(post));
+  }
+
+  // ✅ Lấy danh sách bài viết kháng cáo (pending_appeal + reject)
+  async getAllPostAppeals(offset = 0, limit = 10) {
+    const [posts, total] = await this.postRepo
+      .createQueryBuilder('post')
+      .leftJoinAndSelect('post.user', 'user')
+      .where('post.status IN (:...statuses)', {
+        statuses: ['pending_appeal', 'reject'],
+      })
+      .orderBy('post.created_at', 'DESC')
+      .skip(offset)
+      .take(limit)
+      .getManyAndCount();
+
+    const formattedPosts = posts.map((p) => ({
+      id: p.id,
+      content: p.content,
+      media_url: p.media_url,
+      status: p.status,
+      created_at: p.created_at,
+      user: {
+        id: p.user.id,
+        first_name: p.user.first_name,
+        last_name: p.user.last_name,
+        avatar_url: p.user.avatar_url,
+      },
+    }));
+
+    return {
+      total,
+      page: Math.floor(offset / limit) + 1,
+      limit,
+      data: formattedPosts,
+    };
+  }
+  // ✅ Admin duyệt kháng cáo
+  async approvePostAppeal(postId: number) {
+    const post = await this.postRepo.findOne({
+      where: { id: postId },
+      relations: ['user'],
+    });
+
+    if (!post) {
+      throw new NotFoundException('Bài viết không tồn tại');
+    }
+
+    if (post.status !== 'pending_appeal') {
+      throw new BadRequestException('Bài viết không ở trạng thái kháng cáo');
+    }
+
+    post.status = 'active';
+    post.privacy = 'friends'; // hoặc public nếu bạn muốn
+
+    await this.postRepo.save(post);
+
+    return {
+      message: 'Kháng cáo đã được duyệt, bài viết được khôi phục',
+    };
+  }
+  // ❌ Admin từ chối kháng cáo
+  async rejectPostAppeal(postId: number) {
+    const post = await this.postRepo.findOne({
+      where: { id: postId },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Bài viết không tồn tại');
+    }
+
+    if (post.status !== 'pending_appeal') {
+      throw new BadRequestException('Bài viết không ở trạng thái kháng cáo');
+    }
+
+    post.status = 'rejected';
+    await this.postRepo.save(post);
+
+    return {
+      message: 'Kháng cáo đã bị từ chối',
+    };
   }
 }

@@ -9,6 +9,7 @@ import { Friendship } from 'src/entities/friendship.entity';
 import { User } from 'src/entities/user.entity';
 import { Repository } from 'typeorm';
 import { UpdateUserProfileDto } from './dto/update-profile-user.dto';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 
 @Injectable()
 export class UserService {
@@ -17,6 +18,7 @@ export class UserService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Friendship)
     private readonly friendshipRepo: Repository<Friendship>,
+        private cloudinaryService: CloudinaryService,
   ) {}
 
   async findByEmail(email: string): Promise<User | null> {
@@ -239,21 +241,44 @@ export class UserService {
     };
   }
 
-  async updateAvatar(userId: number, avatarUrl: string) {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
-    if (!user) throw new NotFoundException('User not found');
+ async updateAvatar(
+  userId: number,
+  avatarUrl: string,
+  avatarPublicId: string,
+) {
+  const user = await this.userRepository.findOne({ where: { id: userId } });
+  if (!user) throw new NotFoundException('User not found');
 
-    user.avatar_url = avatarUrl;
-    return this.userRepository.save(user);
+  // ❗ Xóa avatar cũ
+  if (user.avatar_public_id) {
+    await this.cloudinaryService.deleteImage(user.avatar_public_id);
   }
 
-  async updateCover(userId: number, coverUrl: string) {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
-    if (!user) throw new NotFoundException('User not found');
+  user.avatar_url = avatarUrl;
+  user.avatar_public_id = avatarPublicId;
 
-    user.cover_url = coverUrl;
-    return this.userRepository.save(user);
+  return this.userRepository.save(user);
+}
+
+
+ async updateCover(
+  userId: number,
+  coverUrl: string,
+  coverPublicId: string,
+) {
+  const user = await this.userRepository.findOne({ where: { id: userId } });
+  if (!user) throw new NotFoundException('User not found');
+
+  // ❗ Xóa cover cũ
+  if (user.cover_public_id) {
+    await this.cloudinaryService.deleteImage(user.cover_public_id);
   }
+
+  user.cover_url = coverUrl;
+  user.cover_public_id = coverPublicId;
+
+  return this.userRepository.save(user);
+}
 
   async searchUsers(keyword: string, page = 1, limit = 10) {
     const lowerKeyword = `%${keyword.toLowerCase()}%`;
