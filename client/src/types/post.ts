@@ -29,6 +29,7 @@ export interface PostResponse {
   privacy: PrivacyType;
   original_post_id?: number | null;
   total_reactions: number;
+  status:'active' | 'pending_appeal' | 'rejected'
   user: {
     id: number;
     first_name: string;

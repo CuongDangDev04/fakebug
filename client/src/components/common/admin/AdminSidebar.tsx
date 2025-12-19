@@ -9,6 +9,8 @@ const navItems = [
   { label: 'Quản lí người dùng', icon: Users, href: '/admin/quan-ly-nguoi-dung' },
   { label: 'Quản lí báo cáo người dùng', icon: AlertTriangle, href: '/admin/quan-ly-bao-cao-nguoi-dung' },
   { label: "Quản lí báo cáo bài viết", icon: Flag, href: '/admin/quan-ly-bao-cao-bai-viet' },
+  { label: "Quản lí kháng cáo bài viết", icon: Flag, href: '/admin/quan-ly-khang-cao-bai-viet' },
+
 ]
 
 export default function AdminSidebar({

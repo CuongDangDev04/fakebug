@@ -6,6 +6,7 @@ import { postService } from "@/services/postService";
 import { useUserStore } from "@/stores/userStore";
 import PrivacySelect from "./PrivacySelect";
 import { useValidateImage } from "@/hooks/useValidateImage";
+import { toast } from "sonner";
 
 export default function CreatePost({
   onPostSuccess,
@@ -19,7 +20,8 @@ export default function CreatePost({
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-
+  const [isRejectedByAI, setIsRejectedByAI] = useState(false);
+  const [appealLoading, setAppealLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const currentUser = useUserStore((state) => state.user);
   const { checkValidationImg } = useValidateImage();
@@ -37,33 +39,61 @@ export default function CreatePost({
   const handleSubmit = async () => {
     if (!content.trim() && !imageFile) return;
     setLoading(true);
+    setIsRejectedByAI(false);
 
     try {
       const { valid } = await checkValidationImg(imageFile);
+
+      // ❌ Model từ chối
       if (!valid) {
+        setIsRejectedByAI(true);
         setLoading(false);
         return;
       }
 
-      //  Gọi API backend chính
       await postService.createPost({
         content: content.trim(),
         userId: currentUser.id,
         file: imageFile || undefined,
         privacy: privacy,
+        isAppeal: false,
       });
 
-      // Reset form
-      setContent("");
-      setPrivacy("friends");
-      setImagePreview(null);
-      setImageFile(null);
-      onPostSuccess?.();
+      resetForm();
     } catch (err) {
       console.error("Lỗi tạo bài viết:", err);
     } finally {
       setLoading(false);
     }
+  };
+  const handleAppeal = async () => {
+    if (!imageFile) return;
+
+    setAppealLoading(true);
+    try {
+      await postService.createPost({
+        content: content.trim(),
+        userId: currentUser.id,
+        file: imageFile,
+        privacy: 'private',
+        isAppeal: true, 
+      });
+
+      toast.info('Kháng cáo đã được gửi, chờ admin duyệt ⏳');
+      resetForm();
+    } catch (err) {
+      console.error("Lỗi gửi kháng cáo:", err);
+    } finally {
+      setAppealLoading(false);
+    }
+  };
+  const resetForm = () => {
+    setContent("");
+    setPrivacy("friends");
+    setImagePreview(null);
+    setImageFile(null);
+    setIsRejectedByAI(false);
+    onPostSuccess?.();
   };
 
   return (
@@ -109,6 +139,18 @@ export default function CreatePost({
             className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1"
           >
             <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+      {isRejectedByAI && (
+        <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-3 text-sm text-yellow-800">
+          <p className="mb-2">⚠️ Ảnh của bạn bị hệ thống tự động từ chối.</p>
+          <button
+            onClick={handleAppeal}
+            disabled={appealLoading}
+            className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-full text-sm font-semibold disabled:opacity-50"
+          >
+            {appealLoading ? "Đang gửi kháng cáo..." : "Gửi kháng cáo"}
           </button>
         </div>
       )}
