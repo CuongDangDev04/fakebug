@@ -114,14 +114,16 @@ export class PostController {
 
   @UseGuards(JwtAuthGuard)
   @Get('all-post-in-other-user/:userId')
-  getAllMyPostInProfileOtherUser(
+  async getAllMyPostInProfileOtherUser(
     @Param('userId', ParseIntPipe) userId: number,
     @Query('offset') offset: string,
     @Query('limit') limit: string,
+    @Req() req,
   ) {
     const offsetNumber = parseInt(offset) || 0;
     const limitNumber = parseInt(limit) || 5;
-    return this.postService.getPostsMyUser(userId, offsetNumber, limitNumber);
+    const viewerId = req.user.userId
+    return await this.postService.getPostsOfOtherUser(viewerId,userId, offsetNumber, limitNumber);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
