@@ -754,25 +754,26 @@ export class PostService {
       message: 'Kháng cáo đã được duyệt, bài viết được khôi phục',
     };
   }
-  // ❌ Admin từ chối kháng cáo
-  async rejectPostAppeal(postId: number) {
-    const post = await this.postRepo.findOne({
-      where: { id: postId },
-    });
+// ❌ Admin từ chối kháng cáo và xóa bài viết
+async rejectPostAppeal(postId: number) {
+  const post = await this.postRepo.findOne({
+    where: { id: postId },
+  });
 
-    if (!post) {
-      throw new NotFoundException('Bài viết không tồn tại');
-    }
-
-    if (post.status !== 'pending_appeal') {
-      throw new BadRequestException('Bài viết không ở trạng thái kháng cáo');
-    }
-
-    post.status = 'rejected';
-    await this.postRepo.save(post);
-
-    return {
-      message: 'Kháng cáo đã bị từ chối',
-    };
+  if (!post) {
+    throw new NotFoundException('Bài viết không tồn tại');
   }
+
+  if (post.status !== 'pending_appeal') {
+    throw new BadRequestException('Bài viết không ở trạng thái kháng cáo');
+  }
+
+  // Nếu bạn muốn xóa bài viết
+  await this.postRepo.remove(post);
+
+  return {
+    message: 'Kháng cáo đã bị từ chối và bài viết đã bị xóa',
+  };
+}
+
 }
