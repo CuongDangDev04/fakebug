@@ -4,7 +4,8 @@ import { UserService } from '../user/user.service';
 import { RegisterUserDto } from './dto/register-user.dto';
 import * as bcrypt from 'bcrypt';
 import { LoginUserDto } from './dto/login-user.dto';
-import { MailerService } from '@nestjs-modules/mailer';
+// import { MailerService } from '@nestjs-modules/mailer';
+import { MailService } from '../mail/mail.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PasswordReset } from 'src/entities/password-reset.entity';
 import { MoreThan, Repository } from 'typeorm';
@@ -19,7 +20,8 @@ export class AuthService {
     private passwordResetRepo: Repository<PasswordReset>,
     @InjectRepository(User)
     private userRepo: Repository<User>,
-    private mailerService: MailerService,
+    // private mailerService: MailerService,
+  private mailService: MailService,
 
     private readonly jwtService: JwtService,
     private readonly userService: UserService,
@@ -193,57 +195,104 @@ export class AuthService {
       message: 'Logout successful',
     };
   }
-  async forgotPassword(dto: ForgotPasswordDto) {
-    // Tìm user theo email
-    const user = await this.userRepo.findOne({ where: { email: dto.email } });
-    if (!user) throw new NotFoundException('Email không tồn tại');
+  //  async forgotPassword(dto: ForgotPasswordDto) {
+  //   // Tìm user theo email
+  //   const user = await this.userRepo.findOne({ where: { email: dto.email } });
+  //   if (!user) throw new NotFoundException('Email không tồn tại');
 
-    // Tìm OTP chưa hết hạn của email này trong database
-    const existingOtp = await this.passwordResetRepo.findOne({
-      where: {
-        email: dto.email,
-        expiresAt: MoreThan(new Date()), // còn hiệu lực
-      },
-    });
+  //   // Tìm OTP chưa hết hạn của email này trong database
+  //   const existingOtp = await this.passwordResetRepo.findOne({
+  //     where: {
+  //       email: dto.email,
+  //       expiresAt: MoreThan(new Date()), // còn hiệu lực
+  //     },
+  //   });
 
-    if (existingOtp) {
-      // Nếu đã có OTP còn hiệu lực thì không gửi lại
-      throw new BadRequestException('Vui lòng chờ 2 phút trước khi yêu cầu gửi lại mã OTP.');
+  //   if (existingOtp) {
+  //     // Nếu đã có OTP còn hiệu lực thì không gửi lại
+  //     throw new BadRequestException('Vui lòng chờ 2 phút trước khi yêu cầu gửi lại mã OTP.');
+  //   }
+
+  //   // Tạo OTP mới
+  //   const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  //   const expiresAt = new Date(Date.now() + 2 * 60 * 1000); // 2 phút
+
+  //   // Lưu OTP mới
+  //   await this.passwordResetRepo.save({
+  //     email: dto.email,
+  //     otp,
+  //     expiresAt,
+  //   });
+
+  //   // Gửi mail
+  //   await this.mailerService.sendMail({
+  //     to: dto.email,
+  //     subject: 'Mã OTP đặt lại mật khẩu',
+  //     html: `
+  //     <div style="font-family: Arial, sans-serif; line-height: 1.5;">
+  //       <h2 style="color: #007bff;">Xin chào,</h2>
+  //       <p>Bạn vừa yêu cầu đặt lại mật khẩu.</p>
+  //       <p>Mã OTP của bạn là:</p>
+  //       <div style="font-size: 24px; font-weight: bold; color: #ff0000; margin: 12px 0;">
+  //         ${otp}
+  //       </div>
+  //       <p>Mã OTP có hiệu lực trong <strong>2 phút</strong>. Vui lòng không chia sẻ mã này cho bất kỳ ai.</p>
+  //       <br />
+  //       <p>Trân trọng,</p>
+  //       <p><strong>Đội ngũ hỗ trợ</strong></p>
+  //     </div>
+  //   `,
+  //   });
+
+  //   return { message: 'Đã gửi mã OTP qua email' };
+  // }
+ async forgotPassword(dto: ForgotPasswordDto) {
+
+  const user = await this.userRepo.findOne({ where: { email: dto.email } });
+  if (!user) {
+    throw new NotFoundException('Email không tồn tại');
+  }
+
+  const existingOtp = await this.passwordResetRepo.findOne({
+    where: {
+      email: dto.email,
+      expiresAt: MoreThan(new Date()),
+    },
+  });
+
+  if (existingOtp) {
+    throw new BadRequestException('Vui lòng chờ 2 phút trước khi yêu cầu gửi lại mã OTP.');
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000).toString();
+  const expiresAt = new Date(Date.now() + 2 * 60 * 1000);
+
+  await this.passwordResetRepo.save({
+    email: dto.email,
+    otp,
+    expiresAt,
+  });
+
+
+  try {
+
+    const result = await this.mailService.sendOtp(dto.email, otp);
+
+
+    if (!result || (result as any).error) {
+      throw new Error('Resend failed');
     }
 
-    // Tạo OTP mới
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiresAt = new Date(Date.now() + 2 * 60 * 1000); // 2 phút
+  } catch (error) {
 
-    // Lưu OTP mới
-    await this.passwordResetRepo.save({
-      email: dto.email,
-      otp,
-      expiresAt,
-    });
+    await this.passwordResetRepo.delete({ email: dto.email });
 
-    // Gửi mail
-    await this.mailerService.sendMail({
-      to: dto.email,
-      subject: 'Mã OTP đặt lại mật khẩu',
-      html: `
-      <div style="font-family: Arial, sans-serif; line-height: 1.5;">
-        <h2 style="color: #007bff;">Xin chào,</h2>
-        <p>Bạn vừa yêu cầu đặt lại mật khẩu.</p>
-        <p>Mã OTP của bạn là:</p>
-        <div style="font-size: 24px; font-weight: bold; color: #ff0000; margin: 12px 0;">
-          ${otp}
-        </div>
-        <p>Mã OTP có hiệu lực trong <strong>2 phút</strong>. Vui lòng không chia sẻ mã này cho bất kỳ ai.</p>
-        <br />
-        <p>Trân trọng,</p>
-        <p><strong>Đội ngũ hỗ trợ</strong></p>
-      </div>
-    `,
-    });
-
-    return { message: 'Đã gửi mã OTP qua email' };
+    throw new BadRequestException('Gửi email thất bại, vui lòng thử lại sau');
   }
+
+  return { message: 'Đã gửi mã OTP qua email' };
+}
+
 
   async resetPassword(dto: ResetPasswordDto) {
     const record = await this.passwordResetRepo.findOne({

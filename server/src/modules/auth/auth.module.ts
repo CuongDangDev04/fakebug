@@ -12,10 +12,12 @@ import { PasswordReset } from 'src/entities/password-reset.entity';
 import { User } from 'src/entities/user.entity';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { mailConfig } from 'src/config/mail.config';
+import { MailModule } from '../mail/mail.module';
 
 @Module({
   imports: [
     PassportModule,
+    MailModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET || 'default_secret',
       signOptions: { expiresIn: '7d' },
