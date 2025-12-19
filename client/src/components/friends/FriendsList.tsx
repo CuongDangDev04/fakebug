@@ -7,23 +7,36 @@ import { useFriendship } from '@/hooks/useFriendship';
 import { ConfirmDelete } from '../common/ui/ConfirmDelete';
 import { toast } from 'sonner';
 import { useFriendStore } from '@/stores/friendStore';
-import { useEffect } from 'react';
+import { useEffect,useRef } from 'react';
 import { Friend } from '@/types/friendStoreType';
+import { useSearchParams } from 'next/navigation';
 
 export default function FriendsList() {
   const { unfriend } = useFriendship();
-
-  // Lấy dữ liệu và hàm từ zustand store
+const searchParams = useSearchParams();
+const fromNotification = searchParams.get('fromNotification');
+const handledNotificationRef = useRef(false);
   const friends = useFriendStore(state => state.friends);
   const loading = useFriendStore(state => state.loading);
   const loadFriends = useFriendStore(state => state.loadFriends);
   const hasLoaded = useFriendStore(state => state.hasLoadedFriends);
-  // Load bạn bè khi component mount
   useEffect(() => {
-    if (!hasLoaded) {
-      loadFriends();
-    }
-  }, [hasLoaded, loadFriends]);
+  const store = useFriendStore.getState();
+
+  // CHỈ xử lý 1 lần khi đi từ notification
+  if (fromNotification && !handledNotificationRef.current) {
+    handledNotificationRef.current = true;
+
+    store.resetHasLoadedFriends();
+    loadFriends();
+    return;
+  }
+
+  // Logic cũ
+  if (!hasLoaded) {
+    loadFriends();
+  }
+}, [fromNotification, hasLoaded, loadFriends]);
   const confirmUnfriend = (friend: Friend) => {
     ConfirmDelete({
       title: 'Xác nhận huỷ kết bạn',

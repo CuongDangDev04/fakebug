@@ -52,7 +52,7 @@ export const useFriendship = () => {
         await notificationService.sendNotification(
           fromUser.id,
           `${currentUserFullName} đã chấp nhận lời mời kết bạn của bạn`,
-          "/ban-be/tat-ca",
+          "/ban-be/tat-ca?fromNotification=1",
           currentUserAvatar
         );
 

@@ -368,7 +368,7 @@ export default function UserProfile() {
           <div className="relative shrink-0 -mt-16 md:-mt-20">
             <div className="w-28 h-28 md:w-36 md:h-36 rounded-full ring-4 ring-white dark:ring-dark-bg overflow-hidden bg-gray-200">
               <img
-                src={user.avatar_url || "/default_avatar.png"}
+                src={user.avatar_url || "/default-avatar.png"}
                 alt="Avatar"
                 className="object-cover w-full h-full"
               />
