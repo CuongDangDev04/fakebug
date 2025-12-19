@@ -34,6 +34,7 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
   const [showReportModal, setShowReportModal] = useState(false);
   const currentUser = useUserStore((state) => state.user);
   const isPending = currentPost.status === "pending_appeal";
+  const [isOriginalExpanded, setIsOriginalExpanded] = useState(false);
   const router = useRouter();
 
   const totalReactions =
@@ -285,8 +286,18 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
           </div>
 
           {/* Content */}
-          <div className="px-4 py-3 text-gray-900 dark:text-gray-100 text-sm whitespace-pre-wrap leading-relaxed">
-            {currentPost.originalPost.content}
+          <div className="px-4 py-3 text-gray-900 dark:text-gray-100 text-sm whitespace-pre-wrap leading-relaxed relative">
+            <p className={isOriginalExpanded ? "" : "line-clamp-2"}>
+              {currentPost.originalPost.content}
+            </p>
+            {currentPost.originalPost.content.length > 120 && (
+              <button
+                onClick={() => setIsOriginalExpanded((prev) => !prev)}
+                className="text-blue-500 text-sm mt-1 hover:underline"
+              >
+                {isOriginalExpanded ? "Thu gọn" : "Xem thêm..."}
+              </button>
+            )}
           </div>
 
           {/* Image */}
