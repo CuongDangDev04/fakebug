@@ -99,63 +99,71 @@ export class PostService {
   }
 
   async update(id: number, dto: CreatePostDto, file?: Express.Multer.File) {
-    const post = await this.postRepo.findOne({
-      where: { id },
-      relations: ['user'],
-    });
+  const post = await this.postRepo.findOne({
+    where: { id },
+    relations: ['user'],
+  });
 
-    if (!post) {
-      throw new NotFoundException('Bài viết không tồn tại');
-    }
-
-    if (dto.userId && post.user.id !== Number(dto.userId)) {
-      throw new BadRequestException(
-        'Bạn không có quyền chỉnh sửa bài viết này',
-      );
-    }
-
-    // 1️⃣ Upload ảnh mới
-    if (file) {
-      // ❗ Xóa ảnh cũ trước
-      if (post.media_public_id) {
-        await this.cloudinaryService.deleteImage(post.media_public_id);
-      }
-
-      const uploadResult = await this.cloudinaryService.uploadImage(
-        file,
-        'posts',
-      );
-
-      post.media_url = uploadResult.url;
-      post.media_public_id = uploadResult.publicId;
-    }
-
-    // 2️⃣ Người dùng yêu cầu xóa ảnh
-    if (!file && dto.removeImage === true) {
-      if (post.media_public_id) {
-        await this.cloudinaryService.deleteImage(post.media_public_id);
-      }
-
-      post.media_url = null;
-      post.media_public_id = null;
-    }
-
-    // 3️⃣ Update nội dung
-    if (dto.content !== undefined) {
-      post.content = dto.content;
-    }
-
-    if (dto.privacy) {
-      post.privacy = dto.privacy;
-    }
-
-    const savedPost = await this.postRepo.save(post);
-
-    return this.postRepo.findOne({
-      where: { id: savedPost.id },
-      relations: ['user', 'comments', 'reactions'],
-    });
+  if (!post) {
+    throw new NotFoundException('Bài viết không tồn tại');
   }
+
+  if (dto.userId && post.user.id !== Number(dto.userId)) {
+    throw new BadRequestException(
+      'Bạn không có quyền chỉnh sửa bài viết này',
+    );
+  }
+
+  // 1️⃣ Upload ảnh mới
+  if (file) {
+    if (post.media_public_id) {
+      await this.cloudinaryService.deleteImage(post.media_public_id);
+    }
+
+    const uploadResult = await this.cloudinaryService.uploadImage(
+      file,
+      'posts',
+    );
+
+    post.media_url = uploadResult.url;
+    post.media_public_id = uploadResult.publicId;
+  }
+
+  // 2️⃣ Người dùng yêu cầu xóa ảnh
+  if (!file && dto.removeImage === true) {
+    if (post.media_public_id) {
+      await this.cloudinaryService.deleteImage(post.media_public_id);
+    }
+
+    post.media_url = null;
+    post.media_public_id = null;
+  }
+
+  // 3️⃣ Update nội dung
+  if (dto.content !== undefined) {
+    post.content = dto.content;
+  }
+
+  // 4️⃣ Update privacy nếu không phải kháng cáo
+  if (dto.privacy) {
+    post.privacy = dto.privacy;
+  }
+
+  // 5️⃣ Xử lý kháng cáo
+  const isAppeal = dto.isAppeal === true || dto.isAppeal === 'true';
+  if (isAppeal) {
+    post.status = 'pending_appeal';
+    post.privacy = 'private';
+  }
+
+  const savedPost = await this.postRepo.save(post);
+
+  return this.postRepo.findOne({
+    where: { id: savedPost.id },
+    relations: ['user', 'comments', 'reactions'],
+  });
+}
+
 
   async checkFriendship(userId1: number, userId2: number): Promise<boolean> {
     const friendship = await this.friendshipRepo.findOne({
