@@ -19,7 +19,7 @@ export default function EditPostModal({
 }: EditPostModalProps) {
   const { user } = useUserStore();
   const userId = user?.id;
-  const { checkValidationImg } = useValidateImage(); 
+  const { checkValidationImg } = useValidateImage();
 
   const [content, setContent] = useState(post.content);
   const [privacy, setPrivacy] = useState<"public" | "friends" | "private">(
@@ -31,6 +31,8 @@ export default function EditPostModal({
   const [file, setFile] = useState<File | null>(null);
   const [removeImage, setRemoveImage] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isRejectedByAI, setIsRejectedByAI] = useState(false);
+  const [appealLoading, setAppealLoading] = useState(false);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -38,6 +40,7 @@ export default function EditPostModal({
       setFile(selectedFile);
       setImagePreview(URL.createObjectURL(selectedFile));
       setRemoveImage(false);
+      setIsRejectedByAI(false); // reset trạng thái AI khi đổi ảnh
     }
   };
 
@@ -45,6 +48,7 @@ export default function EditPostModal({
     setImagePreview(null);
     setFile(null);
     setRemoveImage(true);
+    setIsRejectedByAI(false);
   };
 
   const handleUpdatePost = async () => {
@@ -52,20 +56,22 @@ export default function EditPostModal({
     setLoading(true);
 
     try {
-      //  Gọi hook kiểm tra ảnh nếu có file mới
-      const { valid, reason } = await checkValidationImg(file);
+      // kiểm tra ảnh nếu có file mới
+      const { valid } = await checkValidationImg(file);
       if (!valid) {
+        setIsRejectedByAI(true);
         setLoading(false);
         return;
       }
 
-      //  Cập nhật bài viết
+      // Cập nhật bài viết bình thường
       const res = await postService.updatePost(post.id, {
         content,
         userId,
         file: file || undefined,
         removeImage,
         privacy,
+        isAppeal: false, // không phải kháng cáo
       });
 
       onPostUpdated(res.data);
@@ -79,6 +85,31 @@ export default function EditPostModal({
     }
   };
 
+  const handleAppeal = async () => {
+    if (!file && !imagePreview) return;
+    if (!userId) return;
+
+    setAppealLoading(true);
+    try {
+      await postService.updatePost(post.id, {
+        content,
+        userId,
+        file: file || undefined,
+        removeImage,
+        privacy: 'private', // kháng cáo luôn private
+        isAppeal: true,
+      });
+
+      toast.info("Kháng cáo đã được gửi, chờ admin duyệt ⏳");
+      onClose();
+    } catch (error) {
+      console.error("Gửi kháng cáo thất bại:", error);
+      toast.error("Gửi kháng cáo thất bại.");
+    } finally {
+      setAppealLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (isOpen) {
       setContent(post.content);
@@ -86,6 +117,7 @@ export default function EditPostModal({
       setImagePreview(post.media_url || null);
       setFile(null);
       setRemoveImage(false);
+      setIsRejectedByAI(false);
     }
   }, [isOpen, post]);
 
@@ -93,6 +125,7 @@ export default function EditPostModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
+      {/* Header */}
       <div className="flex items-center gap-3 mb-4">
         <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700">
           <img
@@ -106,6 +139,7 @@ export default function EditPostModal({
         </p>
       </div>
 
+      {/* Textarea */}
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
@@ -154,6 +188,20 @@ export default function EditPostModal({
             title="Xóa ảnh"
           >
             <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* AI từ chối */}
+      {isRejectedByAI && (
+        <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-3 text-sm text-yellow-800 mb-3">
+          <p className="mb-2">⚠️ Ảnh của bạn bị hệ thống tự động từ chối.</p>
+          <button
+            onClick={handleAppeal}
+            disabled={appealLoading}
+            className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-full text-sm font-semibold disabled:opacity-50"
+          >
+            {appealLoading ? "Đang gửi kháng cáo..." : "Gửi kháng cáo"}
           </button>
         </div>
       )}

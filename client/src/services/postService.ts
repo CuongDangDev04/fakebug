@@ -43,6 +43,7 @@ export const postService = {
           file?: File;
           removeImage?: boolean;
           privacy: "public" | "friends" | "private";
+          isAppeal: boolean;
         }
   ) {
     let formData: FormData;
@@ -54,6 +55,7 @@ export const postService = {
       formData.append("content", data.content);
       formData.append("userId", data.userId.toString());
       formData.append("privacy", data.privacy);
+      formData.append("isAppeal", data.isAppeal ? "true" : "false");
 
       if (data.file) {
         formData.append("file", data.file);
