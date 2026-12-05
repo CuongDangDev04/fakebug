@@ -86,10 +86,10 @@ export default function MyProfile() {
   }
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="mx-auto max-w-[1200px] space-y-4 pb-8 md:space-y-6">
 
       {/* Cover Image */}
-      <div className="relative bg-gray-200 dark:bg-dark-card">
+      <div className="relative overflow-hidden rounded-b-2xl bg-gray-200 shadow-sm dark:bg-dark-card md:rounded-2xl">
         {user.cover_url ? (
           <img
             src={user.cover_url}
@@ -113,15 +113,16 @@ export default function MyProfile() {
           }}
         />
         <button
+          type="button"
           onClick={() => coverInputRef.current?.click()}
-          className="absolute flex flex-row justify-center items-center bottom-2 right-2 bg-white/80 dark:bg-gray-700 dark:text-white text-sm px-4 py-1 rounded-full hover:bg-white dark:hover:bg-dark-active"
+          className="absolute bottom-3 right-3 flex items-center justify-center gap-2 rounded-xl bg-white/90 px-4 py-2 text-sm font-semibold text-gray-800 shadow-md backdrop-blur transition hover:bg-white dark:bg-dark-card/90 dark:text-white dark:hover:bg-dark-active"
         >
           <Camera className="w-4 h-4 mr-1" /> Thêm/Đổi ảnh bìa
         </button>
       </div>
 
       {/* Profile Header */}
-      <div className="relative px-4 py-6 sm:px-6 max-w-5xl mx-auto">
+      <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <div className="flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-8">
           <div className="relative shrink-0 -mt-16 md:-mt-20">
             <div className="w-28 h-28 md:w-36 md:h-36 rounded-full ring-4 ring-white dark:ring-dark-bg overflow-hidden bg-gray-200">
@@ -142,8 +143,10 @@ export default function MyProfile() {
               }}
             />
             <button
+              type="button"
+              aria-label="Đổi ảnh đại diện"
               onClick={() => avatarInputRef.current?.click()}
-              className="absolute bottom-0 right-0 bg-white dark:bg-dark-card p-2 rounded-full shadow-md"
+              className="absolute bottom-0 right-0 flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-gray-100 shadow-md transition hover:bg-gray-200 dark:border-dark-bg dark:bg-dark-card dark:hover:bg-dark-active"
             >
               <Camera className="w-4 h-4 text-gray-700 dark:text-dark-text-primary" />
             </button>
@@ -183,7 +186,7 @@ export default function MyProfile() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-dark-card shadow-sm overflow-x-auto scrollbar-hide">
+      <div className="app-scrollbar sticky top-0 z-10 overflow-x-auto border-y border-gray-200 bg-white shadow-sm dark:border-dark-border dark:bg-dark-card md:static md:rounded-xl md:border">
         <div className="max-w-5xl mx-auto justify-around flex w-max md:w-full">
           {['posts', 'friends'].map((tab) => (
             <button
@@ -204,12 +207,12 @@ export default function MyProfile() {
       </div>
 
       {/* Content */}
-      <div className="w-full mx-auto sm:px-24">
+      <div className="mx-auto w-full px-3 sm:px-5 lg:px-8">
         {activeTab === 'posts' ? (
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Friends List */}
             <div className="w-full lg:max-w-md">
-              <div className="bg-white dark:bg-dark-card rounded-xl p-4">
+              <div className="app-card p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="font-semibold dark:text-[#e4e6eb]">
                     Bạn bè · {friends.total}

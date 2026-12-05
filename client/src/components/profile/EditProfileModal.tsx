@@ -16,8 +16,9 @@ export default function EditProfileModal({ initialData, onUpdated }: Props) {
     return (
         <>
             <button
+                type="button"
                 onClick={() => setIsOpen(true)}
-                className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-dark-bg hover:bg-gray-200 dark:hover:bg-dark-border rounded-md transition"
+                className="ui-btn ui-btn-secondary mt-2"
             >
                 <UserRoundPen className="w-4 h-4" />
                 <span>Chỉnh sửa thông tin cá nhân</span>
@@ -31,8 +32,10 @@ export default function EditProfileModal({ initialData, onUpdated }: Props) {
                     <div className="bg-white dark:bg-dark-card rounded-xl p-6 max-w-xl w-full shadow-lg relative animate-fadeIn">
                         {/* Nút đóng modal */}
                         <button
+                            type="button"
                             onClick={() => setIsOpen(false)}
-                            className="absolute top-2 right-3 text-gray-500 hover:text-gray-700 text-xl"
+                            aria-label="Đóng"
+                            className="ui-icon-btn absolute right-3 top-3"
                         >
                             ×
                         </button>

@@ -84,8 +84,9 @@ export default function MyProfileFriends() {
                         </div>
                     </Link>
                     <button
+                        type="button"
                         onClick={() => confirmUnfriend(friend.id)} // gọi confirm
-                        className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-dark-hover dark:hover:bg-dark-active text-gray-700 dark:text-dark-text-primary px-3 py-1.5 rounded-full text-sm transition-colors"
+                        className="ui-btn ui-btn-secondary"
                     >
                         <UserMinus className="w-4 h-4" />
                         <span>Hủy kết bạn</span>

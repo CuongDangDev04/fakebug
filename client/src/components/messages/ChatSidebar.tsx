@@ -104,31 +104,28 @@ export default function ChatSidebar({
   return (
     <div
       className={`
-        h-[calc(100vh-64px)] flex flex-col bg-white dark:bg-dark-card 
-        w-full md:w-80 md:max-w-xs
-        fixed md:static top-[64px] left-0 z-40
+        h-[calc(100dvh-56px)] flex flex-col bg-white dark:bg-dark-card
+        w-full md:h-[calc(100dvh-72px)] md:w-80 md:max-w-xs
+        fixed md:static top-14 left-0 z-40
         transition-transform duration-300
         ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         md:translate-x-0
-        shadow-lg md:shadow-none
+        border-r border-gray-200 shadow-xl dark:border-dark-border md:shadow-none
       `}
     >
       {/* Header */}
-      <div className="flex items-center justify-between p-4">
+      <div className="flex items-center justify-between border-b border-gray-100 p-5 dark:border-dark-border">
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="text-gray-600 dark:text-dark-text-secondary hover:text-blue-600"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-dark-hover dark:text-dark-text-secondary dark:hover:bg-dark-active"
           >
             <ArrowLeft size={20} />
           </Link>
-          <span className="font-bold text-xl text-gray-900 dark:text-dark-text-primary flex items-center gap-2">
+          <span className="flex items-center gap-2 text-xl font-bold tracking-tight text-gray-900 dark:text-dark-text-primary">
             Đoạn chat
             {totalUnread > 0 && (
-              <span
-                className="ml-2 bg-red-500 text-white text-xs font-bold rounded-full px-2 py-0.5 min-w-[20px] text-center"
-                style={{ lineHeight: "18px" }}
-              >
+              <span className="min-w-5 rounded-full bg-red-500 px-2 py-0.5 text-center text-xs font-bold leading-[18px] text-white">
                 {totalUnread}
               </span>
             )}
@@ -137,8 +134,8 @@ export default function ChatSidebar({
       </div>
 
       {/* Search */}
-      <div className="p-3 bg-gray-50 dark:bg-dark-card">
-        <div className="flex items-center bg-gray-100 dark:bg-dark-bg rounded-full px-3 py-2">
+      <div className="bg-white p-3 dark:bg-dark-card">
+        <div className="flex items-center rounded-full bg-gray-100 px-4 py-2.5 dark:bg-dark-bg">
           <svg
             className="w-4 h-4 text-gray-500 mr-2"
             fill="none"
@@ -150,7 +147,7 @@ export default function ChatSidebar({
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
           <input
-            className="bg-transparent outline-none flex-1 text-sm text-gray-900 dark:text-dark-text-gray placeholder-gray-700 dark:placeholder-dark-text-secondary"
+            className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-500 dark:text-dark-text-primary dark:placeholder:text-dark-text-secondary"
             placeholder="Tìm kiếm trên Chat"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}

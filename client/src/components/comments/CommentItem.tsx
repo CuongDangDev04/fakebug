@@ -63,8 +63,6 @@ export default function CommentItem({
         buttonRef
     );
 
-    if (!currentUser) return null;
-
     useEffect(() => {
         if (showReplies) {
             replyInputRef.current?.focus();
@@ -75,6 +73,8 @@ export default function CommentItem({
     useEffect(() => {
         setReactions(comment.reactions || []);
     }, [comment.reactions]);
+
+    if (!currentUser) return null;
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -134,27 +134,28 @@ export default function CommentItem({
     };
 
     return (
-        <div className="bg-white dark:bg-dark-card rounded-xl p-3">
+        <article className="rounded-2xl bg-gray-50 p-3 sm:p-4 dark:bg-dark-hover/70">
             <div className="flex items-start gap-3">
                 <Link href={`/trang-ca-nhan/${comment.user.id}`}>
                     <img
                         src={comment.user.avatar_url}
                         alt="avatar"
-                        className="w-9 h-9 rounded-full object-cover"
+                        className="h-10 w-10 rounded-full object-cover ring-2 ring-white dark:ring-dark-card"
                     />
                 </Link>
-                <div className="flex-1">
-                    <div className="font-semibold dark:text-white text-sm">
-                        {comment.user.first_name} {comment.user.last_name}
-                    </div>
-
-                    <div className="text-sm text-gray-800 dark:text-gray-200 break-all whitespace-pre-wrap max-w-[85%] overflow-hidden">
-                        {comment.content}
+                <div className="min-w-0 flex-1">
+                    <div className="inline-block max-w-full rounded-2xl bg-white px-3 py-2 shadow-sm dark:bg-dark-card">
+                        <Link href={`/trang-ca-nhan/${comment.user.id}`} className="text-sm font-semibold text-gray-900 hover:underline dark:text-white">
+                            {comment.user.first_name} {comment.user.last_name}
+                        </Link>
+                        <p className="mt-0.5 whitespace-pre-wrap break-words text-sm leading-5 text-gray-800 dark:text-gray-200">
+                            {comment.content}
+                        </p>
                     </div>
 
                     {totalReactions > 0 && (
                         <div
-                            className="flex items-center gap-1 mt-1 cursor-pointer hover:underline"
+                            className="mt-1 flex cursor-pointer items-center gap-1 hover:underline"
                             onClick={() => setShowReactionList(true)}
                         >
                             {topReactions.map(r => (
@@ -165,13 +166,13 @@ export default function CommentItem({
                                     className="w-4 h-4"
                                 />
                             ))}
-                            <span className="text-xs text-gray-600 dark:text-gray-300 font-medium">
+                            <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
                                 {totalReactions}
                             </span>
                         </div>
                     )}
 
-                    <div className="flex gap-3 items-center mt-1">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                         <ReactionButtonForComment
                             commentId={comment.id}
                             initialReaction={currentUserReaction}
@@ -182,7 +183,8 @@ export default function CommentItem({
 
                         <button
                             onClick={handleReplyButtonClick}
-                            className="text-xs text-blue-500"
+                            type="button"
+                            className="ui-btn ui-btn-ghost min-h-8 rounded-lg px-2 text-xs"
                         >
                             Trả lời
                         </button>
@@ -201,7 +203,8 @@ export default function CommentItem({
                                         cancelText: 'Huỷ',
                                     });
                                 }}
-                                className="text-xs text-red-500"
+                                type="button"
+                                className="ui-btn ui-btn-ghost min-h-8 rounded-lg px-2 text-xs hover:text-red-600 dark:hover:text-red-400"
                             >
                                 Xoá
                             </button>
@@ -215,7 +218,7 @@ export default function CommentItem({
             </div>
 
             {showReplies && (
-                <div className="flex items-center gap-2 mt-2 ml-12 relative">
+                <div className="relative ml-2 mt-3 flex items-center gap-2 sm:ml-12">
                     <TextareaAutosize
                         ref={replyInputRef}
                         value={replyContent}
@@ -224,12 +227,14 @@ export default function CommentItem({
                         placeholder="Viết phản hồi..."
                         minRows={1}
                         maxRows={3}
-                        className="flex-1 bg-gray-100 dark:bg-[#333] rounded-xl px-4 py-1 text-sm dark:text-white resize-none overflow-y-auto"
+                        className="max-h-24 min-w-0 flex-1 resize-none overflow-y-auto rounded-2xl border border-gray-200 bg-white px-4 py-2 text-sm text-gray-900 outline-none placeholder:text-gray-500 focus:border-blue-400 dark:border-dark-border dark:bg-dark-card dark:text-white dark:placeholder:text-gray-400"
                     />
                     <button
+                        type="button"
                         ref={buttonRef}
                         onClick={() => setShowEmojiPicker((prev) => !prev)}
-                        className="text-[#65676b] dark:text-[#b0b3b8] hover:text-[#0084ff]"
+                        aria-label="Chọn emoji"
+                        className="ui-icon-btn h-9 w-9 shrink-0"
                     >
                         <Laugh size={20} />
                     </button>
@@ -239,9 +244,11 @@ export default function CommentItem({
                         emojiPickerRef={emojiPickerRef}
                     />
                     <button
+                        type="button"
                         onClick={handleReply}
-                        className=" hover:text-blue-600  py-1 "
                         disabled={!replyContent.trim()}
+                        aria-label="Gửi trả lời"
+                        className="ui-icon-btn ui-icon-btn-primary h-9 w-9 shrink-0 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-dark-card"
                     >
                         <SendHorizontal size={20} />
                     </button>
@@ -249,7 +256,7 @@ export default function CommentItem({
             )}
 
             {comment.replies?.length > 0 && (
-                <div className="mt-3 ml-8 border-l border-gray-300 dark:border-gray-700 pl-4 space-y-3">
+                <div className="ml-3 mt-4 space-y-3 border-l-2 border-gray-200 pl-3 dark:border-dark-border sm:ml-8 sm:pl-4">
                     {comment.replies.map((reply: any) => (
                         <CommentItem
                             key={reply.id}
@@ -282,6 +289,6 @@ export default function CommentItem({
                     onClose={() => setShowReactionList(false)}
                 />
             )}
-        </div>
+        </article>
     );
 }

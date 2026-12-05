@@ -107,7 +107,7 @@ const canAccess = () => {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-[680px] space-y-4 px-3 py-5 sm:px-4 md:py-8">
       <PostItem
         post={post}
         onDeleted={() => router.push('/')}
@@ -119,6 +119,6 @@ const canAccess = () => {
           fullNamePostOwner={`${post.user.first_name} ${post.user.last_name}`}
         />
       )}
-    </>
+    </div>
   );
 }

@@ -83,8 +83,8 @@ function ConversationItem({ fm, onClick, onDeleteConversation }: ConversationIte
   return (
     <div
       onClick={handleClick}
-      className={`relative group flex items-center gap-3 px-4 py-3 hover:bg-blue-50 dark:hover:bg-dark-hover transition cursor-pointer group
-        ${isUnread ? 'font-semibold bg-blue-50 dark:bg-dark-hover' : ''}`}
+      className={`relative group mx-2 flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-blue-50 dark:hover:bg-dark-hover
+        ${isUnread ? 'bg-blue-50 font-semibold dark:bg-dark-hover' : ''}`}
       style={{ opacity: loading ? 0.6 : 1, pointerEvents: loading ? 'none' : 'auto' }}
     >
       {/* Avatar */}
@@ -93,10 +93,10 @@ function ConversationItem({ fm, onClick, onDeleteConversation }: ConversationIte
           <img
             src={fm.avatar_url}
             alt={fm.friendName}
-            className="w-12 h-12 rounded-full object-cover border"
+            className="h-12 w-12 rounded-full border border-gray-200 object-cover dark:border-dark-border"
           />
         ) : (
-          <div className="w-12 h-12 rounded-full object-cover border bg-gray-300 dark:bg-dark-border flex items-center justify-center text-sm text-white">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-gray-200 bg-gray-300 text-sm text-white dark:border-dark-border dark:bg-dark-border">
             {fm.friendName?.charAt(0).toUpperCase() || '?'}
           </div>
         )}

@@ -184,17 +184,9 @@ export default function ReactionButton({
         disabled={isPending}
         onClick={!isMobile && !isPending ? handleButtonClick : undefined}
         onContextMenu={(e) => isMobile && e.preventDefault()}
-        className={`
-    flex items-center justify-center gap-1 px-4 h-9 rounded-lg select-none
-    transition
-    dark:text-gray-300
-    ${
-      isPending
-        ? "opacity-50 cursor-not-allowed pointer-events-none"
-        : "hover:bg-gray-100 dark:hover:bg-dark-hover"
-    }
-    ${selectedReaction ? reactionColors[selectedReaction] : ""}
-  `}
+        className={`ui-btn ui-btn-ghost select-none ${
+          isPending ? "cursor-not-allowed" : ""
+        } ${selectedReaction ? reactionColors[selectedReaction] : ""}`}
       >
         {selectedReaction ? (
           <img
@@ -221,7 +213,7 @@ export default function ReactionButton({
       </button>
 
       {showReactions && !isPending && (
-        <div className="absolute bottom-10 left-0 bg-white dark:bg-dark-card rounded-full shadow-lg flex gap-3 px-4 py-3 z-50 min-w-[340px] justify-center">
+        <div className="absolute bottom-12 left-0 z-50 flex w-max max-w-[90vw] justify-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-2 shadow-xl dark:border-dark-border dark:bg-dark-card sm:gap-2 sm:px-3">
           {reactions.map((r) => (
             <button
               key={r.type}
@@ -235,9 +227,10 @@ export default function ReactionButton({
                 isSelectingReaction.current = true;
                 handleReact(r.type as ReactionType);
               }}
-              className="hover:scale-125 transition-transform"
+              aria-label={r.name}
+              className="rounded-full p-1 transition-transform hover:scale-125"
             >
-              <img src={r.url} alt={r.name} className="w-16 h-10" />
+              <img src={r.url} alt={r.name} className="h-8 w-10 sm:w-12" />
             </button>
           ))}
         </div>

@@ -10,16 +10,11 @@ export default function MainWrapper({
 }) {
 
     return (
-        <div className="min-h-screen bg-gray-100 dark:bg-[#18191A]">
-            {/* Header */}
+        <div className="min-h-screen bg-[#f0f2f5] text-[#1c1e21] dark:bg-[#18191a] dark:text-[#e4e6eb]">
             <HeaderUser   />
 
-            {/* Main layout */}
-            <div className="pt-[65px] flex relative">
-                
-
-                <main
-                    className='  w-full  '>
+            <div className="flex min-h-screen pt-14 md:pt-[72px]">
+                <main className="w-full min-w-0">
                     <AppInit />
                     {children}
                 </main>

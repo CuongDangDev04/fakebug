@@ -97,18 +97,21 @@ export default function CreatePost({
   };
 
   return (
-    <div className="space-y-4 bg-white dark:bg-dark-card rounded-lg p-4 shadow">
+    <div className="space-y-5 bg-white p-1 dark:bg-dark-card">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700">
+        <div className="h-11 w-11 overflow-hidden rounded-full bg-gray-200 ring-2 ring-blue-50 dark:bg-gray-700 dark:ring-blue-950">
           <img
             src={currentUser.avatar_url || "/default-avatar.png"}
             alt="User Avatar"
             className="object-cover w-full h-full"
           />
         </div>
-        <div className="font-semibold text-sm text-gray-800 dark:text-gray-200">
-          {currentUser.first_name} {currentUser.last_name}
+        <div>
+          <p className="text-xs font-medium text-gray-500 dark:text-gray-400">Đang đăng bài với tư cách</p>
+          <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            {currentUser.first_name} {currentUser.last_name}
+          </p>
         </div>
       </div>
 
@@ -116,9 +119,10 @@ export default function CreatePost({
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        rows={4}
+        rows={5}
         placeholder="Bạn đang nghĩ gì thế?"
-        className="w-full resize-none bg-gray-100 dark:bg-dark-hover dark:text-gray-200 rounded-lg p-3 text-sm focus:outline-none placeholder:text-gray-500 dark:placeholder:text-gray-400"
+        aria-label="Nội dung bài viết"
+        className="max-h-64 min-h-32 w-full resize-y rounded-2xl border border-gray-200 bg-gray-50 p-4 text-[15px] leading-6 text-gray-900 outline-none placeholder:text-gray-500 focus:border-blue-400 focus:ring-4 focus:ring-blue-100/70 dark:border-dark-border dark:bg-dark-bg dark:text-gray-100 dark:placeholder:text-gray-400 dark:focus:ring-blue-950/50"
       />
 
       <PrivacySelect value={privacy} onChange={setPrivacy} />
@@ -129,14 +133,15 @@ export default function CreatePost({
           <img
             src={imagePreview}
             alt="Preview"
-            className="rounded-lg object-cover max-h-80 w-full border"
+            className="max-h-96 w-full rounded-2xl border border-gray-200 object-contain dark:border-dark-border"
           />
           <button
             onClick={() => {
               setImagePreview(null);
               setImageFile(null);
             }}
-            className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1"
+            aria-label="Xóa ảnh đính kèm"
+            className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white shadow-lg transition hover:bg-black/80"
           >
             <X className="w-4 h-4" />
           </button>
@@ -148,7 +153,7 @@ export default function CreatePost({
           <button
             onClick={handleAppeal}
             disabled={appealLoading}
-            className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-full text-sm font-semibold disabled:opacity-50"
+            className="ui-btn ui-btn-secondary"
           >
             {appealLoading ? "Đang gửi kháng cáo..." : "Gửi kháng cáo"}
           </button>
@@ -156,7 +161,7 @@ export default function CreatePost({
       )}
 
       {/* Actions */}
-      <div className="flex justify-between items-center border-t dark:border-gray-700 pt-3">
+      <div className="flex items-center justify-between border-t border-gray-100 pt-4 dark:border-dark-border">
         <div>
           <input
             ref={fileInputRef}
@@ -167,7 +172,8 @@ export default function CreatePost({
           />
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 text-blue-600 dark:text-blue-400 text-sm font-semibold"
+            aria-label="Thêm ảnh vào bài viết"
+            className="ui-btn ui-btn-media"
           >
             <Image className="w-5 h-5" />
             Ảnh
@@ -176,8 +182,9 @@ export default function CreatePost({
 
         <button
           onClick={handleSubmit}
-          disabled={loading}
-          className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white text-sm font-semibold px-4 py-2 rounded-full disabled:opacity-50"
+          disabled={loading || (!content.trim() && !imageFile)}
+          aria-busy={loading}
+          className="ui-btn ui-btn-primary min-w-28 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-dark-hover dark:disabled:text-gray-500"
         >
           {loading ? "Đang đăng..." : "Đăng"}
         </button>

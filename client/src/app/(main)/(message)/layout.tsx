@@ -39,7 +39,7 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
 
       {/* Sidebar mobile */}
       {chattingUserId === null && (
-        <div className="md:hidden fixed top-[64px] left-0 right-0 bottom-0 z-40">
+        <div className="fixed bottom-0 left-0 right-0 top-14 z-40 md:hidden">
           <div className="absolute inset-0 bg-black bg-opacity-40" />
           <ChatSidebar
             mobileOpen={true}

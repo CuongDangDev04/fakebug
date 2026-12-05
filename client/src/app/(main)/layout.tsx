@@ -35,27 +35,26 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <MainWrapper>
-      {/* Đảm bảo có chiều cao rõ ràng để absolute children hiển thị */}
-      <div className="flex h-[calc(100vh-65px)] overflow-hidden">
+      <div className="flex h-[calc(100dvh-56px)] overflow-hidden md:h-[calc(100dvh-72px)]">
         <div className="relative flex-1 min-h-0 w-full">
 
           {/* Home Feed */}
-          <div className={`${isHome ? 'block' : 'hidden'} absolute inset-0 overflow-auto`}>
+          <div className={`${isHome ? 'block' : 'hidden'} app-scrollbar absolute inset-0 overflow-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0`}>
             <PostList />
           </div>
 
           {/* Notifications */}
-          <div className={`${isNotifications ? 'block' : 'hidden'} absolute inset-0 overflow-auto`}>
+          <div className={`${isNotifications ? 'block' : 'hidden'} app-scrollbar absolute inset-0 overflow-auto px-3 pb-[calc(72px+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-6`}>
             <AllNotifications />
           </div>
 
           {/* My Profile */}
-          <div className={`${isMyProfile ? 'block' : 'hidden'} absolute inset-0 overflow-auto`}>
+          <div className={`${isMyProfile ? 'block' : 'hidden'} app-scrollbar absolute inset-0 overflow-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-6`}>
             <MyProfile />
           </div>
 
           {/* Friends */}
-          <div className={`${isFriends ? 'block' : 'hidden'} absolute inset-0 overflow-auto`}>
+          <div className={`${isFriends ? 'block' : 'hidden'} app-scrollbar absolute inset-0 overflow-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0`}>
             <FriendWrapper>
               <div className={friendTab === 'allFriends' ? 'block' : 'hidden'}>
                 <FriendsList />
@@ -76,7 +75,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           </div>
 
           {/* Other pages */}
-          <div className={`${(!isHome && !isNotifications && !isMyProfile && !isFriends) ? 'block' : 'hidden'} absolute inset-0 overflow-auto`}>
+          <div className={`${(!isHome && !isNotifications && !isMyProfile && !isFriends) ? 'block' : 'hidden'} app-scrollbar absolute inset-0 overflow-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0`}>
             {children}
           </div>
         </div>

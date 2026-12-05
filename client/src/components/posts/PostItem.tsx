@@ -154,7 +154,7 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
   const totalComments = currentPost.comments?.length || 0;
 
   return (
-    <div className="bg-white dark:bg-dark-card rounded-xl shadow-sm p-4 space-y-3 relative">
+    <article className="app-card relative space-y-4 p-4 transition-shadow hover:shadow-md sm:p-5">
       <div className="flex items-center justify-between">
         <Link
           href={`/trang-ca-nhan/${currentPost.user.id}`}
@@ -181,21 +181,18 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
         {isOwnPost ? (
           <div className="flex gap-2">
             <button
+              type="button"
               disabled={isPending}
               onClick={!isPending ? () => setShowEditModal(true) : undefined}
+              aria-label="Chỉnh sửa bài viết"
               title={
                 isPending
                   ? "Bài viết đang chờ duyệt, không thể chỉnh sửa"
                   : "Chỉnh sửa bài viết"
               }
-              className={`
-    p-1 rounded transition
-    ${
-      isPending
-        ? "opacity-50 cursor-not-allowed pointer-events-none"
-        : "hover:bg-gray-200 dark:hover:bg-dark-hover"
-    }
-  `}
+              className={`ui-icon-btn ${
+                isPending ? "text-gray-400" : "text-gray-500 dark:text-gray-300"
+              }`}
             >
               <Pencil
                 className={`w-4 h-4 ${
@@ -207,8 +204,10 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
             </button>
 
             <button
+              type="button"
               onClick={handleDeletePost}
-              className="p-1 rounded hover:bg-red-200 dark:hover:bg-red-900"
+              aria-label="Xóa bài viết"
+              className="ui-icon-btn h-9 w-9 text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-900/30"
               title="Xoá bài viết"
             >
               <Trash2 className="w-4 h-4 text-red-600 dark:text-red-300" />
@@ -217,8 +216,10 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
         ) : (
           <>
             <button
+              type="button"
               onClick={() => setShowReportModal(true)}
-              className="p-1 rounded hover:bg-yellow-200 dark:hover:bg-yellow-800"
+              aria-label="Báo cáo bài viết"
+              className="ui-icon-btn h-9 w-9 text-amber-600 hover:bg-amber-50 dark:text-amber-300 dark:hover:bg-amber-900/30"
               title="Báo cáo bài viết"
             >
               <Flag className="w-4 h-4 text-yellow-600 dark:text-yellow-300" />
@@ -239,7 +240,7 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
           ⏳ Đang chờ duyệt
         </div>
       )}
-      <div className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-line relative">
+      <div className="relative whitespace-pre-line text-[15px] leading-6 text-gray-800 dark:text-gray-200">
         <p className={isExpanded ? "" : "line-clamp-2"}>
           {currentPost.content}
         </p>
@@ -318,26 +319,28 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
       )}
 
       {currentPost.media_url && (
-        <div className="overflow-hidden rounded-lg w-full">
+        <div className="w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-dark-bg">
           <img
             src={currentPost.media_url}
             alt="Post Image"
-            className="w-full h-auto object-contain mx-auto"
+            className="mx-auto max-h-[620px] h-auto w-full object-contain"
           />
         </div>
       )}
 
       <div className="flex justify-between items-center">
         {totalReactions > 0 ? (
-          <div
-            className="flex items-center space-x-1 cursor-pointer hover:underline"
+          <button
+            type="button"
+            aria-label={`${totalReactions} cảm xúc`}
+            className="flex items-center space-x-1 hover:underline"
             onClick={() => setShowReactionList(true)}
           >
             {topReactions.map(renderReactionIcon)}
             <span className="text-sm text-gray-700 dark:text-gray-300">
               {totalReactions}
             </span>
-          </div>
+          </button>
         ) : (
           <div />
         )}
@@ -360,7 +363,7 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
         />
       )}
 
-      <div className="flex justify-around border-t border-gray-200 dark:border-gray-700 pt-2 relative">
+      <div className="relative flex justify-around border-t border-gray-200 pt-2 dark:border-gray-700">
         <ReactionButton
           postId={post.id}
           reactedUsers={currentPost.reacted_users ?? []}
@@ -377,17 +380,16 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
             Bình luận
           </button>
         ) : (
-          <Link href={`/bai-viet/${post.id}`}>
-            <button className="flex items-center gap-1 px-4 py-1 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-hover">
-              <MessageCircle className="w-4 h-4" />
-              Bình luận
-            </button>
+          <Link href={`/bai-viet/${post.id}`} className="ui-btn ui-btn-ghost flex-1">
+            <MessageCircle className="h-4 w-4" />
+            Bình luận
           </Link>
         )}
         {currentPost.privacy === "public" && (
           <button
+            type="button"
             onClick={() => setShowShareModal(true)}
-            className="flex items-center gap-1 px-4 py-1 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-dark-hover"
+            className="ui-btn ui-btn-ghost flex-1"
           >
             <Share className="w-4 h-4" />
             Chia sẻ
@@ -416,6 +418,6 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
           }
         />
       )}
-    </div>
+    </article>
   );
 }

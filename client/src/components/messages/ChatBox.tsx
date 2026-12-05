@@ -222,14 +222,13 @@ export default function ChatBox({
 
   return (
     <div
-      style={{ height: "calc(100vh - 65px)" }}
-      className="flex flex-col  bg-[#f0f2f5] dark:bg-[#242526] w-full "
+      className="flex h-[calc(100dvh-56px)] w-full flex-col bg-[#f0f2f5] dark:bg-[#18191a] md:h-[calc(100dvh-72px)]"
     >
       {/* Header */}
-      <div className="flex items-center gap-2 px-2 py-1 md:px-4 md:py-2 bg-[#f0f2f5] dark:bg-[#3a3b3c] shadow-sm border-b border-gray-200 dark:border-[#4a4b4c]">
+      <div className="flex items-center gap-2 border-b border-gray-200 bg-white px-2 py-2 shadow-sm dark:border-dark-border dark:bg-dark-card md:px-4 md:py-3">
         {onBack && (
           <button
-            className="md:hidden p-2 rounded-full hover:bg-gray-200 dark:hover:bg-[#4a4b4c]"
+            className="ui-icon-btn md:hidden"
             onClick={onBack}
             aria-label="Quay lại"
           >
@@ -249,10 +248,10 @@ export default function ChatBox({
             href={`/trang-ca-nhan/${targetUser?.id ?? targetUserId}`}
             className="flex items-center gap-2 flex-1 min-w-0"
           >
-            <div className="relative">
+            <div className="relative shrink-0">
               <img
                 src={targetUser?.avatar_url || "/default-avatar.png"}
-                className="w-9 h-9 rounded-full object-cover"
+                className="h-10 w-10 rounded-full object-cover ring-2 ring-white dark:ring-dark-hover"
                 alt="avatar"
               />
               {isTargetOnline && (
@@ -274,16 +273,18 @@ export default function ChatBox({
               </span>
             </div>
           </Link>
-          <div className="flex gap-2">
+          <div className="flex gap-1 sm:gap-2">
             <button
               onClick={() => onStartCall?.("audio")}
-              className="text-[#0084ff] hover:bg-gray-200 dark:hover:bg-[#4a4b4c] p-2 rounded-full"
+              aria-label="Gọi thoại"
+              className="ui-icon-btn text-blue-600 dark:text-blue-400"
             >
               <Phone size={20} />
             </button>
             <button
               onClick={() => onStartCall?.("video")}
-              className="text-[#0084ff] hover:bg-gray-200 dark:hover:bg-[#4a4b4c] p-2 rounded-full"
+              aria-label="Gọi video"
+              className="ui-icon-btn text-blue-600 dark:text-blue-400"
             >
               <Video size={20} />
             </button>
@@ -294,7 +295,7 @@ export default function ChatBox({
         {/* Messages */}
         <div
           ref={messagesContainerRef}
-          className="flex-1 overflow-y-auto px-2 py-2 md:px-4 md:py-3 space-y-1 md:space-y-2 bg-gray-100 dark:bg-dark-bg"
+          className="app-scrollbar flex-1 space-y-1 overflow-y-auto bg-[#f0f2f5] px-3 py-3 dark:bg-dark-bg md:space-y-2 md:px-5 md:py-4"
           style={{
             minHeight: 0,
             maxHeight: "calc(100vh - 170px)", // tăng tính linh hoạt
@@ -360,13 +361,13 @@ export default function ChatBox({
                       >
                         <div className="relative inline-block w-full">
                           <div
-                            className={`flex items-center px-4 py-3 md:px-5 md:py-3 text-[16px] md:text-[15px] max-w-full min-h-[40px] cursor-pointer break-words ${
+                            className={`flex min-h-10 max-w-full cursor-pointer items-center break-words px-4 py-3 text-[15px] leading-5 md:px-5 ${
                               isMe
-                                ? "bg-[#0084ff] text-white"
-                                : "bg-white dark:bg-[#3a3b3c] text-[#050505] dark:text-[#e4e6eb]"
+                                ? "bg-blue-600 text-white shadow-sm"
+                                : "bg-white text-gray-900 shadow-sm dark:bg-dark-hover dark:text-[#e4e6eb]"
                             }`}
                             style={{
-                              borderRadius: "22px", // fully rounded corners
+                              borderRadius: "22px",
                             }}
                             onClick={() =>
                               setShowTime((prev) => ({
@@ -418,7 +419,7 @@ export default function ChatBox({
                           {msg.reactions && msg.reactions.length > 0 && (
                             <div
                               onClick={() => setViewingReactionsMsg(msg.id)}
-                              className="absolute -bottom-2 -right-2 bg-white dark:bg-[#3a3b3c] border border-gray-200 dark:border-[#4a4b4c] rounded-full py-0.5 px-1.5 text-sm flex items-center cursor-pointer"
+                              className="absolute -bottom-2 -right-2 flex cursor-pointer items-center rounded-full border border-gray-200 bg-white px-1.5 py-0.5 text-sm shadow-sm dark:border-dark-border dark:bg-dark-hover"
                             >
                               {Object.entries(
                                 msg.reactions.reduce(
@@ -683,7 +684,7 @@ export default function ChatBox({
           )}
         </div>
       ) : (
-        <div className="p-1 md:p-2 border-t border-gray-200 dark:border-[#4a4b4c] bg-white dark:bg-[#3a3b3c] flex items-center">
+        <div className="flex items-center border-t border-gray-200 bg-white p-2 dark:border-dark-border dark:bg-dark-card md:p-3">
           <MessageInput
             input={input}
             setInput={setInput}

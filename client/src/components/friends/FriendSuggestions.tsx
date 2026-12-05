@@ -83,7 +83,7 @@ export default function FriendSuggestions() {
 
                 <button
                   onClick={() => handleSendRequest(suggestion.id)}
-                  className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+                  className="ui-btn ui-btn-primary w-full sm:w-auto"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span className="truncate">Thêm bạn bè</span>

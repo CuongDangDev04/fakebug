@@ -147,17 +147,13 @@ export default function CommentBox({
     },
   });
 
-  if (!currentUser) {
-    return null;
-  }
-
-  useEffect(() => {
-    textareaRef.current?.focus();
-  }, []);
-
   useEffect(() => {
     fetchComments();
   }, [postId]);
+
+  if (!currentUser) {
+    return null;
+  }
 
   const handleReply = (parentId: number, content: string) => {
     if (!content.trim()) return;
@@ -224,13 +220,17 @@ export default function CommentBox({
   const topLevelComments = comments.filter((c) => c.parent === null);
 
   return (
-    <div className="mt-4">
-      <div className="flex items-center py-4 px-4 rounded-xl bg-white dark:bg-dark-card gap-2 mb-4 relative">
+    <section aria-label="Bình luận" className="app-card mt-5 p-4 sm:p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-bold text-gray-900 dark:text-white">Bình luận</h2>
+        <span className="text-sm text-gray-500 dark:text-gray-400">{topLevelComments.length}</span>
+      </div>
+      <div className="relative mb-5 flex items-center gap-2 rounded-2xl border border-gray-200 bg-gray-50 p-2 dark:border-dark-border dark:bg-dark-bg">
         <Link href={`/trang-ca-nhan/${currentUser.id}`}>
           <img
             src={currentUser?.avatar_url || "/default-avatar.png"}
             alt="avatar"
-            className="w-9 h-9 rounded-full object-cover"
+            className="h-10 w-10 rounded-full object-cover"
           />
         </Link>
         <TextareaAutosize
@@ -240,15 +240,18 @@ export default function CommentBox({
           onKeyDown={handleKeyDown}
           placeholder="Viết bình luận công khai..."
           minRows={1}
-          maxRows={3}
-          className="flex-1 bg-gray-100 dark:bg-[#333] rounded-xl px-4 py-2 text-sm dark:text-white focus:outline-none resize-none overflow-y-auto"
+          maxRows={4}
+          aria-label="Viết bình luận"
+          className="max-h-28 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-2 text-sm text-gray-900 outline-none placeholder:text-gray-500 focus:outline-none dark:text-white dark:placeholder:text-gray-400"
         />
         <button
+          type="button"
           ref={buttonRef}
           onClick={() => setShowEmojiPicker((prev) => !prev)}
-          className="text-[#65676b] dark:text-[#b0b3b8] hover:text-[#0084ff] "
+          aria-label="Chọn emoji"
+          className="ui-icon-btn h-9 w-9 shrink-0"
         >
-          <Laugh size={20} />
+          <Laugh size={19} />
         </button>
         <EmojiPickerComponent
           show={showEmojiPicker}
@@ -256,15 +259,17 @@ export default function CommentBox({
           emojiPickerRef={emojiPickerRef}
         />
         <button
+          type="button"
           onClick={handleNewComment}
-          className=" py-2 hover:text-blue-600"
           disabled={!newComment.trim()}
+          aria-label="Gửi bình luận"
+          className="ui-icon-btn ui-icon-btn-primary h-9 w-9 shrink-0 disabled:bg-gray-200 disabled:text-gray-400 dark:disabled:bg-dark-hover"
         >
-          <SendHorizontal size={20} />
+          <SendHorizontal size={17} />
         </button>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {topLevelComments.map((comment) => (
           <CommentItem
             key={comment.id}
@@ -283,6 +288,6 @@ export default function CommentBox({
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 }

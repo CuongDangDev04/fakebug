@@ -114,13 +114,11 @@ export default function ReactionButtonForComment({
     return (
         <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} className="relative">
             <button
+                type="button"
                 onClick={handleButtonClick}
-                className={`
-                    flex items-center justify-center gap-1 px-3 h-8 rounded-lg 
-                    dark:text-gray-300 
-                    hover:bg-gray-100 dark:hover:bg-dark-hover 
-                    ${selectedReaction ? reactionColors[selectedReaction] : ''}
-                `}
+                className={`ui-btn ui-btn-ghost ui-btn-compact ${
+                    selectedReaction ? reactionColors[selectedReaction] : ''
+                }`}
             >
                 {selectedReaction ? (
                     <img
@@ -139,14 +137,15 @@ export default function ReactionButtonForComment({
             </button>
 
             {showReactions && (
-                <div className="absolute bottom-10 left-0 bg-white dark:bg-dark-card rounded-full shadow-lg flex gap-3 px-4 py-2 z-50 min-w-[300px] justify-center">
+                <div className="absolute bottom-11 left-0 z-50 flex w-max max-w-[90vw] justify-center gap-1 rounded-full border border-gray-200 bg-white px-2 py-2 shadow-xl dark:border-dark-border dark:bg-dark-card sm:gap-2 sm:px-3">
                     {reactions.map(r => (
                         <button
                             key={r.type}
                             onClick={() => handleReact(r.type as ReactionType)}
-                            className="hover:scale-125 transition-transform"
+                            aria-label={r.name}
+                            className="rounded-full p-1 transition-transform hover:scale-125"
                         >
-                            <img src={r.url} alt={r.name} className="w-14 h-8" />
+                            <img src={r.url} alt={r.name} className="h-7 w-9 sm:w-11" />
                         </button>
                     ))}
                 </div>

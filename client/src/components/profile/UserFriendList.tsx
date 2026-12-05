@@ -149,8 +149,9 @@ export default function UserFriendList({ userId }: { userId: number }) {
             case 'NOT_FRIEND':
                 return (
                     <button
+                        type="button"
                         onClick={() => handleFriendAction(friend)}
-                        className="flex items-center gap-1.5 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+                        className="ui-btn ui-btn-primary"
                     >
                         <UserPlus className="w-4 h-4" />
                         <span>Thêm bạn bè</span>
@@ -159,8 +160,9 @@ export default function UserFriendList({ userId }: { userId: number }) {
             case 'FRIEND':
                 return (
                     <button
+                        type="button"
                         onClick={() => handleFriendAction(friend)}
-                        className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-dark-hover dark:hover:bg-dark-active text-gray-700 dark:text-dark-text-primary px-3 py-1.5 rounded-full text-sm transition-colors"
+                        className="ui-btn ui-btn-secondary"
                     >
                         <UserMinus className="w-4 h-4" />
                         <span>Hủy kết bạn</span>
@@ -169,8 +171,9 @@ export default function UserFriendList({ userId }: { userId: number }) {
             case 'PENDING_SENT':
                 return (
                     <button
+                        type="button"
                         onClick={() => handleFriendAction(friend)}
-                        className="flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 dark:bg-dark-hover dark:hover:bg-dark-active text-gray-700 dark:text-dark-text-primary px-3 py-1.5 rounded-full text-sm transition-colors"
+                        className="ui-btn ui-btn-secondary"
                     >
                         <Clock className="w-4 h-4" />
                         <span>Hủy lời mời</span>

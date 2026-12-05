@@ -251,10 +251,8 @@ export default function UserProfile() {
   const renderFriendshipButton = () => {
     if (!friendshipStatus) return null;
 
-    const base =
-      "inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-full font-medium transition-colors text-sm";
-    const primary = `${base} bg-white hover:bg-gray-100 text-gray-900`;
-    const danger = `${base} bg-red-600 hover:bg-red-700 text-white`;
+    const primary = "ui-btn ui-btn-secondary";
+    const danger = "ui-btn ui-btn-danger";
 
     if (friendshipStatus.status === "blocked_by_me") {
       return (
@@ -346,9 +344,9 @@ export default function UserProfile() {
   const { user, friends } = profileData;
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="mx-auto max-w-[1200px] space-y-4 pb-8 md:space-y-6">
       {/* Cover */}
-      <div className="relative bg-gray-200 dark:bg-dark-card">
+      <div className="relative overflow-hidden rounded-b-2xl bg-gray-200 shadow-sm dark:bg-dark-card md:rounded-2xl">
         {user.cover_url ? (
           <img
             src={user.cover_url}
@@ -363,7 +361,7 @@ export default function UserProfile() {
       </div>
 
       {/* Header */}
-      <div className="relative px-4 sm:px-6 max-w-5xl mx-auto">
+      <div className="relative mx-auto max-w-5xl px-4 sm:px-6">
         <div className="flex flex-col md:flex-row items-center md:items-end gap-4 md:gap-8">
           <div className="relative shrink-0 -mt-16 md:-mt-20">
             <div className="w-28 h-28 md:w-36 md:h-36 rounded-full ring-4 ring-white dark:ring-dark-bg overflow-hidden bg-gray-200">
@@ -389,33 +387,33 @@ export default function UserProfile() {
             )}
             <div className="mt-3 flex flex-wrap justify-center md:justify-start gap-2 items-center relative">
               {renderFriendshipButton()}
-              <Link href={`/tin-nhan/${user.id}`}>
-                <button className="flex items-center gap-2 px-3 md:px-6 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white">
+              <Link href={`/tin-nhan/${user.id}`} className="ui-btn ui-btn-primary">
                   <Mail className="w-4 h-4" />
                   <span className="text-sm">Nhắn tin</span>
-                </button>
               </Link>
 
               {/* More Options */}
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setShowDropdown((prev) => !prev)}
-                  className="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600"
+                  aria-label="Tùy chọn trang cá nhân"
+                  aria-expanded={showDropdown}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-700 transition hover:bg-gray-200 dark:bg-dark-hover dark:text-gray-300 dark:hover:bg-dark-active"
                 >
                   <MoreHorizontal className="w-5 h-5 text-gray-700 dark:text-gray-300" />
                 </button>
                 {showDropdown && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-dark-card rounded-lg shadow-lg z-10 py-1">
+                  <div className="absolute right-0 z-10 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-xl dark:border-dark-border dark:bg-dark-card">
                     <button
                       onClick={handleReportUser}
-                      className="flex items-center gap-2 w-full px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200"
+                      className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-dark-hover"
                     >
                       <Flag className="w-4 h-4 text-red-500" />
                       Báo cáo người dùng
                     </button>
                     <button
                       onClick={handleBlockUser}
-                      className="flex items-center gap-2 w-full px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200"
+                      className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-dark-hover"
                       disabled={isBlocking}
                     >
                       <X className="w-4 h-4 text-red-500" />
@@ -430,7 +428,7 @@ export default function UserProfile() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white dark:bg-dark-card shadow-sm overflow-x-auto scrollbar-hide">
+      <div className="app-scrollbar sticky top-0 z-10 overflow-x-auto border-y border-gray-200 bg-white shadow-sm dark:border-dark-border dark:bg-dark-card md:static md:rounded-xl md:border">
         <div className="max-w-5xl mx-auto flex w-max md:w-full justify-around">
           {["posts", "friends"].map((tab) => (
             <button
@@ -452,7 +450,7 @@ export default function UserProfile() {
       </div>
 
       {/* Content */}
-      <div className="w-full mx-auto sm:px-24">
+      <div className="mx-auto w-full max-w-5xl px-3 sm:px-5">
         {activeTab === "posts" ? (
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Friends List */}

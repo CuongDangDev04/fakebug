@@ -14,28 +14,29 @@ export default function HeaderUserMobile() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 w-full h-[56px] flex items-center justify-between px-4 bg-white dark:bg-dark-card border-b border-gray-200 dark:border-dark-border z-50">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-1">
-          <Image src="/lg.png" alt="Logo" width={32} height={32} />
+      <header className="fixed inset-x-0 top-0 z-50 flex h-14 items-center justify-between border-b border-gray-200/80 bg-white/90 px-4 shadow-[0_1px_3px_rgba(16,24,40,0.04)] backdrop-blur-xl dark:border-dark-border dark:bg-dark-card/90">
+        <Link href="/" className="flex items-center gap-2" aria-label="FakeBug - Trang chủ">
+          <Image src="/lg.png" alt="" width={36} height={36} className="rounded-full object-contain" />
+          <span className="text-lg font-bold tracking-tight text-primary-600 dark:text-blue-400">FakeBug</span>
         </Link>
 
-        {/* Actions */}
-        <div className="flex dark:text-gray-100 items-center gap-3">
-          {/* Nút Tạo bài viết */}
+        <div className="flex items-center gap-2 text-gray-700 dark:text-gray-100">
           <button
+            type="button"
             onClick={() => setOpenCreatePost(true)}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-dark-hover"
+            aria-label="Tạo bài viết"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-dark-hover dark:hover:bg-dark-active"
           >
-            <Plus size={26} strokeWidth={2} />
+            <Plus size={21} strokeWidth={2.2} />
           </button>
 
-          {/* Nút Tìm kiếm */}
           <button
+            type="button"
             onClick={() => router.push('/tim-kiem-mobile')}
-            className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-dark-hover"
+            aria-label="Tìm kiếm"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-dark-hover dark:hover:bg-dark-active"
           >
-            <Search size={26} strokeWidth={2} />
+            <Search size={20} strokeWidth={2.2} />
           </button>
         </div>
       </header>

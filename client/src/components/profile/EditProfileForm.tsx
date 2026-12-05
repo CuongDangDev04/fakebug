@@ -93,7 +93,7 @@ export default function EditProfileForm({ initialData, onUpdated }: Props) {
                 <button
                     onClick={handleSubmit}
                     disabled={loading}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md disabled:opacity-50"
+                    className="ui-btn ui-btn-primary"
                 >
                     {loading ? 'Đang lưu...' : 'Lưu thay đổi'}
                 </button>

@@ -17,38 +17,44 @@ export default function MobileBottomNav() {
     return null
   }
 
-  const isActive = (path: string) => pathname === path
+  const isActive = (path: string) =>
+    pathname === path || (path === '/ban-be/tat-ca' && pathname.startsWith('/ban-be'))
 
   return (
-    <nav className="fixed bottom-0 left-0 w-full h-[56px] bg-white dark:bg-dark-card border-t border-gray-200 dark:border-dark-border flex justify-around items-center z-50">
-      <Link href="/" className="flex flex-col items-center dark:text-gray-100 justify-center gap-0.5">
-        <Home size={35} className={isActive('/') ? 'text-blue-600' : ''} />
+    <nav aria-label="Điều hướng di động" className="fixed inset-x-0 bottom-0 z-50 flex h-[calc(60px+env(safe-area-inset-bottom))] items-start justify-around border-t border-gray-200/90 bg-white/95 px-2 pt-1.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(16,24,40,0.06)] backdrop-blur-xl dark:border-dark-border dark:bg-dark-card/95">
+      <Link href="/" aria-label="Trang chủ" aria-current={isActive('/') ? 'page' : undefined} className={`flex h-12 min-w-12 flex-col items-center justify-center rounded-xl transition-colors ${isActive('/') ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-300'}`}>
+        <Home size={22} strokeWidth={isActive('/') ? 2.5 : 2} />
+        <span className="mt-0.5 text-[10px] font-medium">Trang chủ</span>
       </Link>
 
-      <Link href="/ban-be/tat-ca" className="flex flex-col dark:text-gray-100 items-center justify-center gap-0.5">
-        <Users size={35} className={isActive('/ban-be/tat-ca') ? 'text-blue-600' : ''} />
+      <Link href="/ban-be/tat-ca" aria-label="Bạn bè" aria-current={isActive('/ban-be/tat-ca') ? 'page' : undefined} className={`flex h-12 min-w-12 flex-col items-center justify-center rounded-xl transition-colors ${isActive('/ban-be/tat-ca') ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-300'}`}>
+        <Users size={22} strokeWidth={isActive('/ban-be/tat-ca') ? 2.5 : 2} />
+        <span className="mt-0.5 text-[10px] font-medium">Bạn bè</span>
       </Link>
 
-      <Link href="/tin-nhan" className="relative flex flex-col dark:text-gray-100 items-center justify-center gap-0.5">
-        <MessageCircleMore size={35} className={isActive('/tin-nhan') ? 'text-blue-600' : ''} />
+      <Link href="/tin-nhan" aria-label="Tin nhắn" aria-current={isActive('/tin-nhan') ? 'page' : undefined} className={`relative flex h-12 min-w-12 flex-col items-center justify-center rounded-xl transition-colors ${isActive('/tin-nhan') ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-300'}`}>
+        <MessageCircleMore size={22} strokeWidth={isActive('/tin-nhan') ? 2.5 : 2} />
+        <span className="mt-0.5 text-[10px] font-medium">Tin nhắn</span>
         {totalUnreadMessages > 0 && (
-          <span className="absolute -top-1 right-0 bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none border-2 border-white dark:border-dark-card">
+          <span className="absolute right-1 top-0 min-w-4 rounded-full border-2 border-white bg-red-500 px-1 py-0.5 text-center text-[9px] font-bold leading-none text-white dark:border-dark-card">
             {totalUnreadMessages}
           </span>
         )}
       </Link>
 
-      <Link href="/thong-bao" className="relative flex flex-col dark:text-gray-100 items-center justify-center gap-0.5">
-        <Bell size={35} className={isActive('/thong-bao') ? 'text-blue-600' : ''} />
+      <Link href="/thong-bao" aria-label="Thông báo" aria-current={isActive('/thong-bao') ? 'page' : undefined} className={`relative flex h-12 min-w-12 flex-col items-center justify-center rounded-xl transition-colors ${isActive('/thong-bao') ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-300'}`}>
+        <Bell size={22} strokeWidth={isActive('/thong-bao') ? 2.5 : 2} />
+        <span className="mt-0.5 text-[10px] font-medium">Thông báo</span>
         {unreadNotificationCount > 0 && (
-          <span className="absolute -top-1 right-0 bg-red-500 text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center leading-none border-2 border-white dark:border-dark-card">
+          <span className="absolute right-1 top-0 min-w-4 rounded-full border-2 border-white bg-red-500 px-1 py-0.5 text-center text-[9px] font-bold leading-none text-white dark:border-dark-card">
             {unreadNotificationCount}
           </span>
         )}
       </Link>
 
-      <Link href="/menu-mobile" className="relative flex flex-col dark:text-gray-100 items-center justify-center gap-0.5">
-        <Menu size={35} className={isActive('/menu-mobile') ? 'text-blue-600' : ''} />
+      <Link href="/menu-mobile" aria-label="Menu" aria-current={isActive('/menu-mobile') ? 'page' : undefined} className={`relative flex h-12 min-w-12 flex-col items-center justify-center rounded-xl transition-colors ${isActive('/menu-mobile') ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-300'}`}>
+        <Menu size={22} strokeWidth={isActive('/menu-mobile') ? 2.5 : 2} />
+        <span className="mt-0.5 text-[10px] font-medium">Menu</span>
       </Link>
     </nav>
   )
