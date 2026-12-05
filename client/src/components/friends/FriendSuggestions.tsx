@@ -1,8 +1,9 @@
 'use client';
-import React, { useEffect } from 'react';
+
+import { useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { UserPlus } from 'lucide-react';
+import { UserPlus, UsersRound } from 'lucide-react';
 import FriendSuggestionSkeleton from '../skeleton/FriendSuggestionSkeleton';
 import { useFriendStore } from '@/stores/friendStore';
 import { useFriendship } from '@/hooks/useFriendship';
@@ -12,87 +13,100 @@ export default function FriendSuggestions() {
   const suggestions = useFriendStore(state => state.suggestions);
   const loading = useFriendStore(state => state.loading);
   const loadSuggestions = useFriendStore(state => state.loadSuggestions);
-  const setSuggestions = useFriendStore(state => state.setSuggestions);
   const hasLoaded = useFriendStore(state => state.hasLoadedSuggestions);
-
   const { sendFriendRequest } = useFriendship();
 
   useEffect(() => {
-     if (!hasLoaded) {
-    loadSuggestions();
-     }
-  }, [loadSuggestions,hasLoaded]);
+    if (!hasLoaded) {
+      loadSuggestions();
+    }
+  }, [loadSuggestions, hasLoaded]);
 
   const handleSendRequest = async (targetId: number) => {
-    const suggestion = suggestions.find(s => s.id === targetId);
+    const suggestion = suggestions.find(item => item.id === targetId);
     if (suggestion && await sendFriendRequest(targetId)) {
-      // Sau khi gửi request thành công, reload lại gợi ý
       await loadSuggestions();
       toast.success(`Đã gửi lời mời kết bạn tới ${suggestion.firstName} ${suggestion.lastName}`);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen sm:min-h-[calc(100vh-220px)] p-4 sm:p-0">
-        <h2 className="text-lg sm:text-xl font-bold mb-4 text-gray-900 dark:text-dark-text-primary">
-          Những người bạn có thể biết
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-4">
-          {[...Array(6)].map((_, i) => (
-            <FriendSuggestionSkeleton key={i} />
+  return (
+    <section className="space-y-5">
+      <header>
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-dark-text-primary sm:text-3xl">
+          Gợi ý kết bạn
+          {!loading && <span className="ml-2 text-lg font-semibold text-gray-500 dark:text-dark-text-secondary">({suggestions.length})</span>}
+        </h1>
+        <p className="mt-1 text-sm text-gray-500 dark:text-dark-text-secondary">
+          Khám phá những người bạn có thể biết.
+        </p>
+      </header>
+
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => (
+            <FriendSuggestionSkeleton key={index} />
           ))}
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen sm:min-h-[calc(100vh-220px)] p-4 sm:p-0">
-      <h2 className="text-lg sm:text-xl font-bold mb-4 text-gray-900 dark:text-dark-text-primary">
-        Những người bạn có thể biết ({suggestions.length})
-      </h2>
-      <div className="h-full overflow-y-auto custom-scrollbar">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-4">
+      ) : suggestions.length === 0 ? (
+        <div className="app-card flex flex-col items-center px-5 py-12 text-center">
+          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">
+            <UsersRound className="h-7 w-7" />
+          </span>
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-dark-text-primary">
+            Chưa có gợi ý mới
+          </h2>
+          <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-dark-text-secondary">
+            Hiện chưa tìm thấy người phù hợp để gợi ý cho bạn.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
           {suggestions.map((suggestion) => (
-            <div
+            <article
               key={suggestion.id}
-              className="flex items-center space-x-3 p-3 sm:p-4 bg-white dark:bg-dark-card rounded-xl border border-gray-100 dark:border-dark-border"
+              className="app-card flex min-w-0 flex-col gap-4 p-4 transition-shadow hover:shadow-md sm:p-5"
             >
-              <Link href={`/trang-ca-nhan/${suggestion.id}`} className="shrink-0">
-                <Image
-                  src={suggestion.avatar || '/default-avatar.png'}
-                  alt={`${suggestion.firstName} ${suggestion.lastName}`}
-                  width={90}
-                  height={90}
-                  className="w-16 h-16 sm:w-[90px] sm:h-[90px] rounded-full sm:rounded-full object-cover"
-                />
-              </Link>
-
-              <div className="flex-1 min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
                 <Link
                   href={`/trang-ca-nhan/${suggestion.id}`}
-                  className="font-semibold text-sm sm:text-base hover:underline text-gray-900 dark:text-dark-text-primary truncate block"
+                  className="shrink-0 rounded-full"
+                  aria-label={`Xem trang cá nhân của ${suggestion.firstName} ${suggestion.lastName}`}
                 >
-                  {suggestion.firstName} {suggestion.lastName}
+                  <Image
+                    src={suggestion.avatar || '/default-avatar.png'}
+                    alt=""
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 rounded-full object-cover"
+                  />
                 </Link>
-
-                <p className="text-xs sm:text-sm text-gray-500 dark:text-dark-text-secondary mb-2">
-                  {suggestion.mutualFriendsCount} bạn chung
-                </p>
-
-                <button
-                  onClick={() => handleSendRequest(suggestion.id)}
-                  className="ui-btn ui-btn-primary w-full sm:w-auto"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  <span className="truncate">Thêm bạn bè</span>
-                </button>
+                <div className="min-w-0">
+                  <Link
+                    href={`/trang-ca-nhan/${suggestion.id}`}
+                    className="block truncate font-semibold text-gray-900 hover:underline dark:text-dark-text-primary"
+                  >
+                    {suggestion.firstName} {suggestion.lastName}
+                  </Link>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-gray-500 dark:text-dark-text-secondary">
+                    <UsersRound className="h-4 w-4 shrink-0" />
+                    {suggestion.mutualFriendsCount} bạn chung
+                  </p>
+                </div>
               </div>
-            </div>
+
+              <button
+                type="button"
+                onClick={() => handleSendRequest(suggestion.id)}
+                className="ui-btn ui-btn-primary w-full"
+              >
+                <UserPlus className="h-4 w-4" />
+                <span>Thêm bạn bè</span>
+              </button>
+            </article>
           ))}
         </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }

@@ -54,24 +54,24 @@ export default function MyProfileFriends() {
     };
 
     if (loading) {
-        return <div>Loading...</div>;
+        return <div className="app-card p-5 text-sm text-gray-500 dark:text-dark-text-secondary">Đang tải bạn bè...</div>;
     }
 
     if (!friendsData || friendsData.friends.length === 0) {
-        return <div>Không có bạn bè nào</div>;
+        return <div className="app-card p-5 text-sm text-gray-500 dark:text-dark-text-secondary">Chưa có bạn bè nào.</div>;
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {friendsData.friends.map((friend: Friend) => (
-                <div key={friend.id} className="flex items-center justify-between p-4 bg-white dark:bg-dark-card rounded-lg">
-                    <Link href={`/trang-ca-nhan/${friend.id}`} className="flex items-center gap-3">
+                <div key={friend.id} className="app-card flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <Link href={`/trang-ca-nhan/${friend.id}`} className="flex min-w-0 items-center gap-3">
                         <img
                             src={friend.avatar || '/default-avatar.png'}
-                            alt={`${friend.firstName}'s avatar`}
-                            className="w-16 h-16 rounded-full object-cover"
+                            alt=""
+                            className="h-16 w-16 shrink-0 rounded-full object-cover"
                         />
-                        <div>
+                        <div className="min-w-0">
                             <h3 className="font-semibold text-gray-900 dark:text-dark-text-primary">
                                 {friend.firstName} {friend.lastName}
                             </h3>
@@ -85,8 +85,8 @@ export default function MyProfileFriends() {
                     </Link>
                     <button
                         type="button"
-                        onClick={() => confirmUnfriend(friend.id)} // gọi confirm
-                        className="ui-btn ui-btn-secondary"
+                        onClick={() => confirmUnfriend(friend.id)}
+                        className="ui-btn ui-btn-secondary w-full sm:w-auto"
                     >
                         <UserMinus className="w-4 h-4" />
                         <span>Hủy kết bạn</span>

@@ -221,11 +221,9 @@ export default function ChatBox({
   };
 
   return (
-    <div
-      className="flex h-[calc(100dvh-56px)] w-full flex-col bg-[#f0f2f5] dark:bg-[#18191a] md:h-[calc(100dvh-72px)]"
-    >
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#f0f2f5] dark:bg-[#18191a]">
       {/* Header */}
-      <div className="flex items-center gap-2 border-b border-gray-200 bg-white px-2 py-2 shadow-sm dark:border-dark-border dark:bg-dark-card md:px-4 md:py-3">
+      <div className="flex shrink-0 items-center gap-2 border-b border-gray-200 bg-white px-2 py-2 shadow-sm dark:border-dark-border dark:bg-dark-card md:px-4 md:py-3">
         {onBack && (
           <button
             className="ui-icon-btn md:hidden"
@@ -243,10 +241,10 @@ export default function ChatBox({
             </svg>
           </button>
         )}
-        <div className="flex items-center justify-between gap-3 w-full">
+        <div className="flex min-w-0 w-full items-center justify-between gap-3">
           <Link
             href={`/trang-ca-nhan/${targetUser?.id ?? targetUserId}`}
-            className="flex items-center gap-2 flex-1 min-w-0"
+            className="flex min-w-0 flex-1 items-center gap-2"
           >
             <div className="relative shrink-0">
               <img
@@ -291,16 +289,11 @@ export default function ChatBox({
           </div>
         </div>
       </div>
-      <div className="flex-1 flex flex-col relative">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         {/* Messages */}
         <div
           ref={messagesContainerRef}
-          className="app-scrollbar flex-1 space-y-1 overflow-y-auto bg-[#f0f2f5] px-3 py-3 dark:bg-dark-bg md:space-y-2 md:px-5 md:py-4"
-          style={{
-            minHeight: 0,
-            maxHeight: "calc(100vh - 170px)", // tăng tính linh hoạt
-            paddingBottom: "calc(60px + env(safe-area-inset-bottom))", // giảm padding-bottom trên mobile
-          }}
+          className="app-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain bg-[#f0f2f5] px-3 py-3 dark:bg-dark-bg md:space-y-2 md:px-5 md:py-4"
         >
           {loading && (
             <div className="text-[#65676b] dark:text-[#b0b3b8] text-center">
@@ -330,21 +323,21 @@ export default function ChatBox({
             return (
               <div
                 key={msg.id || idx}
-                className={`flex w-full ${
+                className={`flex w-full min-w-0 ${
                   isMe ? "justify-end" : "justify-start"
                 } py-0.5 md:py-1`}
                 onMouseEnter={() => setHoveredMsgId(msg.id)}
                 onMouseLeave={() => setHoveredMsgId(null)}
               >
                 <div
-                  className={`flex ${
+                  className={`flex w-full min-w-0 ${
                     isMe ? "justify-end" : "justify-start"
                   } w-full`}
                 >
                   <div
-                    className={`flex ${
+                    className={`flex min-w-0 ${
                       isMe ? "flex-row-reverse" : "flex-row"
-                    } items-end gap-1 md:gap-2 max-w-[98%] md:max-w-[80%]`}
+                    } max-w-[92%] items-end gap-1 md:max-w-[80%] md:gap-2`}
                   >
                     {!isMe && (
                       <img
@@ -353,15 +346,15 @@ export default function ChatBox({
                         alt="avatar"
                       />
                     )}
-                    <div className="flex flex-col items-start w-full">
+                    <div className="flex min-w-0 max-w-full flex-col items-start">
                       <div
-                        className={`flex items-end ${
+                        className={`flex min-w-0 max-w-full items-end ${
                           isMe ? "flex-row-reverse" : "flex-row"
                         } gap-1`}
                       >
-                        <div className="relative inline-block w-full">
+                        <div className="relative w-fit min-w-0 max-w-full">
                           <div
-                            className={`flex min-h-10 max-w-full cursor-pointer items-center break-words px-4 py-3 text-[15px] leading-5 md:px-5 ${
+                            className={`flex min-h-10 min-w-0 max-w-full cursor-pointer items-center break-words px-4 py-3 text-[15px] leading-5 md:px-5 ${
                               isMe
                                 ? "bg-blue-600 text-white shadow-sm"
                                 : "bg-white text-gray-900 shadow-sm dark:bg-dark-hover dark:text-[#e4e6eb]"
@@ -413,7 +406,9 @@ export default function ChatBox({
                                 <span>{msg.content}</span>
                               </div>
                             ) : (
-                              <span className="w-full">{msg.content}</span>
+                              <span className="min-w-0 max-w-full whitespace-pre-wrap break-words [overflow-wrap:anywhere]">
+                                {msg.content}
+                              </span>
                             )}
                           </div>
                           {msg.reactions && msg.reactions.length > 0 && (
@@ -668,7 +663,7 @@ export default function ChatBox({
         />
       )}
       {isBlocked ? (
-        <div className="text-center text-gray-500 dark:text-white p-2 md:p-4">
+        <div className="shrink-0 border-t border-gray-200 bg-white p-3 text-center text-gray-500 dark:border-dark-border dark:bg-dark-card dark:text-white md:p-4">
           {blockedBy === currentUserId ? (
             <>
               <p>Bạn đã chặn người này. Không thể gửi tin nhắn.</p>
@@ -684,7 +679,7 @@ export default function ChatBox({
           )}
         </div>
       ) : (
-        <div className="flex items-center border-t border-gray-200 bg-white p-2 dark:border-dark-border dark:bg-dark-card md:p-3">
+        <div className="flex shrink-0 items-center border-t border-gray-200 bg-white p-2 dark:border-dark-border dark:bg-dark-card md:p-3">
           <MessageInput
             input={input}
             setInput={setInput}

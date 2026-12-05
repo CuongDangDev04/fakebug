@@ -47,10 +47,16 @@ export default function ChatPage(props: ChatPageProps) {
 
 
   if (!currentUserId) return null;
-  if (checkingUser) return <div>Đang tải...</div>;
+  if (checkingUser) {
+    return (
+      <div className="flex h-full min-h-0 items-center justify-center text-sm text-gray-500 dark:text-dark-text-secondary">
+        Đang tải cuộc trò chuyện...
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full h-full md:h-screen">
+    <div className="h-full min-h-0 w-full">
       
       {chattingUserId && (
         <ChatBox

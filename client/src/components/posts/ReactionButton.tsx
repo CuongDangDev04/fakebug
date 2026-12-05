@@ -173,7 +173,7 @@ export default function ReactionButton({
       onTouchStart={isMobile ? handleTouchStart : undefined}
       onTouchEnd={isMobile ? handleTouchEnd : undefined}
       onTouchCancel={isMobile ? handleTouchEnd : undefined}
-      className="relative select-none"
+      className="relative min-w-0 flex-1 select-none"
       style={{
         WebkitUserSelect: "none",
         userSelect: "none",
@@ -181,10 +181,11 @@ export default function ReactionButton({
       }}
     >
       <button
+        type="button"
         disabled={isPending}
         onClick={!isMobile && !isPending ? handleButtonClick : undefined}
         onContextMenu={(e) => isMobile && e.preventDefault()}
-        className={`ui-btn ui-btn-ghost select-none ${
+        className={`ui-btn ui-btn-ghost ui-action-btn w-full select-none ${
           isPending ? "cursor-not-allowed" : ""
         } ${selectedReaction ? reactionColors[selectedReaction] : ""}`}
       >

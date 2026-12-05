@@ -14,26 +14,19 @@ export default function FriendSkeletonCard() {
     : {};
 
   return (
-    <div className="flex items-center px-4 sm:px-6 py-4 bg-white dark:bg-dark-card hover:bg-gray-50 dark:hover:bg-dark-hover transition-colors">
-      {/* Avatar Skeleton */}
-      <div className="rounded-full object-cover w-[60px] h-[60px] sm:w-[80px] sm:h-[80px] overflow-hidden">
-        <Skeleton circle height="100%" width="100%" {...darkModeProps} />
-      </div>
-
-      {/* Info Skeleton */}
-      <div className="ml-3 sm:ml-4 flex-1">
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 sm:gap-0">
-          <div className="w-full max-w-[200px] sm:max-w-[300px]">
-            <Skeleton height={18} className="mb-1" {...darkModeProps} />
-            <Skeleton height={14} width="60%" {...darkModeProps} />
-          </div>
-
-          {/* Buttons Skeleton */}
-          <div className="flex gap-2">
-            <Skeleton height={36} width={90} className="rounded-full" {...darkModeProps} />
-            <Skeleton height={36} width={110} className="rounded-full" {...darkModeProps} />
-          </div>
+    <div className="app-card flex min-w-0 flex-col gap-4 p-4 sm:p-5">
+      <div className="flex items-center gap-3">
+        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full">
+          <Skeleton circle height="100%" width="100%" {...darkModeProps} />
         </div>
+        <div className="min-w-0 flex-1 space-y-2">
+          <Skeleton height={18} width="70%" {...darkModeProps} />
+          <Skeleton height={14} width="45%" {...darkModeProps} />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Skeleton height={40} className="rounded-xl" {...darkModeProps} />
+        <Skeleton height={40} className="rounded-xl" {...darkModeProps} />
       </div>
     </div>
   );

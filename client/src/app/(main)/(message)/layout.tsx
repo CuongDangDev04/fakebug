@@ -29,9 +29,9 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
   if (!currentUserId) return null
 
   return (
-    <div className="flex  relative">
+    <div className="relative flex h-full min-h-0 w-full overflow-hidden">
       {/* Sidebar desktop */}
-      <div className="hidden md:block w-80 border-r h-full">
+      <div className="hidden h-full min-h-0 w-80 shrink-0 border-r border-gray-200 dark:border-dark-border md:block">
         <ChatSidebar
           onSelectUser={(userId) => setChattingUserId(userId)}
         />
@@ -39,7 +39,7 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
 
       {/* Sidebar mobile */}
       {chattingUserId === null && (
-        <div className="fixed bottom-0 left-0 right-0 top-14 z-40 md:hidden">
+        <div className="fixed inset-x-0 bottom-0 top-14 z-40 md:hidden">
           <div className="absolute inset-0 bg-black bg-opacity-40" />
           <ChatSidebar
             mobileOpen={true}
@@ -50,14 +50,14 @@ export default function ChatLayout({ children }: { children: React.ReactNode }) 
 
       {/* Nếu không có người đang chat, hiển thị nội dung page.tsx */}
       {chattingUserId === null && targetUserId === null && (
-        <div className="flex-1 h-full md:h-[90vh] flex items-center justify-center">
+        <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center">
           {children}
         </div>
       )}
 
       {/* ChatBox */}
       {(chattingUserId !== null || targetUserId !== null) && (
-        <div className={`flex-1 h-full  min-w-0 ${chattingUserId === null && 'hidden md:block'}`}>
+        <div className={`h-full min-h-0 min-w-0 flex-1 ${chattingUserId === null && 'hidden md:block'}`}>
           <ChatBox
             key={chattingUserId || targetUserId}
             currentUserId={currentUserId}

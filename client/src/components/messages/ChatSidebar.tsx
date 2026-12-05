@@ -104,9 +104,8 @@ export default function ChatSidebar({
   return (
     <div
       className={`
-        h-[calc(100dvh-56px)] flex flex-col bg-white dark:bg-dark-card
-        w-full md:h-[calc(100dvh-72px)] md:w-80 md:max-w-xs
-        fixed md:static top-14 left-0 z-40
+        fixed inset-x-0 bottom-0 top-14 z-40 flex h-auto min-h-0 w-full flex-col bg-white dark:bg-dark-card
+        md:static md:h-full md:w-full md:max-w-none
         transition-transform duration-300
         ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         md:translate-x-0
@@ -114,7 +113,7 @@ export default function ChatSidebar({
       `}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-100 p-5 dark:border-dark-border">
+      <div className="flex shrink-0 items-center justify-between border-b border-gray-100 p-5 dark:border-dark-border">
         <div className="flex items-center gap-2">
           <Link
             href="/"
@@ -134,7 +133,7 @@ export default function ChatSidebar({
       </div>
 
       {/* Search */}
-      <div className="bg-white p-3 dark:bg-dark-card">
+      <div className="shrink-0 bg-white p-3 dark:bg-dark-card">
         <div className="flex items-center rounded-full bg-gray-100 px-4 py-2.5 dark:bg-dark-bg">
           <svg
             className="w-4 h-4 text-gray-500 mr-2"
@@ -156,7 +155,7 @@ export default function ChatSidebar({
       </div>
 
       {/* Danh sách chat */}
-      <div className="flex-1 overflow-y-auto" style={{ maxHeight: "91vh" }}>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {isLoading || isSearching ? (
           <SidebarSkeleton />
         ) : (

@@ -24,6 +24,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const isNotifications = pathname === '/thong-bao';
   const isMyProfile = pathname === '/trang-ca-nhan';
   const isFriends = pathname?.startsWith('/ban-be');
+  const isMessages = pathname?.startsWith('/tin-nhan');
 
   const friendTab =
     pathname === '/ban-be/tat-ca' ? 'allFriends' :
@@ -75,7 +76,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           </div>
 
           {/* Other pages */}
-          <div className={`${(!isHome && !isNotifications && !isMyProfile && !isFriends) ? 'block' : 'hidden'} app-scrollbar absolute inset-0 overflow-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0`}>
+          <div className={`${(!isHome && !isNotifications && !isMyProfile && !isFriends) ? 'block' : 'hidden'} app-scrollbar absolute inset-0 ${
+            isMessages
+              ? 'overflow-hidden'
+              : 'overflow-auto pb-[calc(72px+env(safe-area-inset-bottom))] md:pb-0'
+          }`}>
             {children}
           </div>
         </div>

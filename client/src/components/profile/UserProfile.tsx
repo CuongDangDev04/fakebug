@@ -251,14 +251,15 @@ export default function UserProfile() {
   const renderFriendshipButton = () => {
     if (!friendshipStatus) return null;
 
-    const primary = "ui-btn ui-btn-secondary";
-    const danger = "ui-btn ui-btn-danger";
+    const primary = "ui-btn ui-btn-primary";
+    const secondary = "ui-btn ui-btn-secondary";
 
     if (friendshipStatus.status === "blocked_by_me") {
       return (
         <button
+          type="button"
           onClick={handleUnblockUser}
-          className={primary}
+          className={secondary}
           disabled={isBlocking}
         >
           <X className="w-4 h-4" />
@@ -278,21 +279,21 @@ export default function UserProfile() {
     switch (friendshipStatus.status) {
       case "not_friend":
         return (
-          <button onClick={handleFriendAction} className={primary}>
+          <button type="button" onClick={handleFriendAction} className={primary}>
             <UserPlus className="w-4 h-4" />
-            <span>Kết bạn</span>
+            <span>Thêm bạn bè</span>
           </button>
         );
       case "friend":
         return (
-          <button onClick={handleUnfriendWithConfirm} className={danger}>
+          <button type="button" onClick={handleUnfriendWithConfirm} className={secondary}>
             <UserMinus className="w-4 h-4" />
             <span>Hủy kết bạn</span>
           </button>
         );
       case "pending":
         return (
-          <button onClick={handleFriendAction} className={primary}>
+          <button type="button" onClick={handleFriendAction} className={secondary}>
             <Clock className="w-4 h-4" />
             <span>Hủy lời mời</span>
           </button>
@@ -300,11 +301,11 @@ export default function UserProfile() {
       case "waiting":
         return (
           <div className="flex flex-col sm:flex-row gap-2">
-            <button onClick={handleFriendAction} className={primary}>
+            <button type="button" onClick={handleFriendAction} className={primary}>
               <Check className="w-4 h-4" />
               <span>Chấp nhận</span>
             </button>
-            <button className={primary}>
+            <button type="button" className={secondary}>
               <X className="w-4 h-4" />
               <span>Từ chối</span>
             </button>

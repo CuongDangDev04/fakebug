@@ -154,6 +154,19 @@ button {
   background: var(--app-bg);
 }
 
+.ui-action-btn {
+  min-width: 0;
+  gap: 0.375rem;
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.ui-action-btn span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ui-icon-btn {
   display: inline-flex;
   width: 40px;
@@ -214,6 +227,14 @@ button {
 
 .dark .ui-btn-danger:hover:not(:disabled) {
   background: #603033;
+}
+
+@media (min-width: 640px) {
+  .ui-action-btn {
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
 }
 
 .dark .ui-btn-media {

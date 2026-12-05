@@ -60,11 +60,11 @@ export default function UserFriendList({ userId }: { userId: number }) {
     }, [userId]);
 
     if (loading) {
-        return <div>Loading...</div>;
+        return <div className="app-card p-5 text-sm text-gray-500 dark:text-dark-text-secondary">Đang tải bạn bè...</div>;
     }
 
     if (!friendsData || friendsData.friends.length === 0) {
-        return <div>Không có bạn bè nào</div>;
+        return <div className="app-card p-5 text-sm text-gray-500 dark:text-dark-text-secondary">Chưa có bạn bè nào.</div>;
     }
 
     const updateFriendStatus = (friendId: number, newStatus: Friend['friendshipStatus']) => {
@@ -151,7 +151,7 @@ export default function UserFriendList({ userId }: { userId: number }) {
                     <button
                         type="button"
                         onClick={() => handleFriendAction(friend)}
-                        className="ui-btn ui-btn-primary"
+                        className="ui-btn ui-btn-primary w-full sm:w-auto"
                     >
                         <UserPlus className="w-4 h-4" />
                         <span>Thêm bạn bè</span>
@@ -162,7 +162,7 @@ export default function UserFriendList({ userId }: { userId: number }) {
                     <button
                         type="button"
                         onClick={() => handleFriendAction(friend)}
-                        className="ui-btn ui-btn-secondary"
+                        className="ui-btn ui-btn-secondary w-full sm:w-auto"
                     >
                         <UserMinus className="w-4 h-4" />
                         <span>Hủy kết bạn</span>
@@ -173,7 +173,7 @@ export default function UserFriendList({ userId }: { userId: number }) {
                     <button
                         type="button"
                         onClick={() => handleFriendAction(friend)}
-                        className="ui-btn ui-btn-secondary"
+                        className="ui-btn ui-btn-secondary w-full sm:w-auto"
                     >
                         <Clock className="w-4 h-4" />
                         <span>Hủy lời mời</span>
@@ -181,10 +181,14 @@ export default function UserFriendList({ userId }: { userId: number }) {
                 );
             case 'PENDING_RECEIVED':
                 return (
-                    <div className="flex items-center gap-1.5 text-gray-500">
+                    <button
+                        type="button"
+                        disabled
+                        className="ui-btn ui-btn-secondary w-full cursor-not-allowed sm:w-auto"
+                    >
                         <Clock className="w-4 h-4" />
                         <span>Đã nhận lời mời</span>
-                    </div>
+                    </button>
                 );
             default:
                 return null;
@@ -192,16 +196,16 @@ export default function UserFriendList({ userId }: { userId: number }) {
     };
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {friendsData?.friends.map((friend: Friend) => (
-                <div key={friend.id} className="flex items-center justify-between p-4 bg-white dark:bg-dark-card rounded-lg">
-                    <Link href={`/trang-ca-nhan/${friend.id}`} className="flex items-center gap-3">
+                <div key={friend.id} className="app-card flex min-w-0 flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <Link href={`/trang-ca-nhan/${friend.id}`} className="flex min-w-0 items-center gap-3">
                         <img
                             src={friend.avatar || '/default-avatar.png'}
-                            alt={`${friend.firstName}'s avatar`}
-                            className="w-16 h-16 rounded-full object-cover"
+                            alt=""
+                            className="h-16 w-16 shrink-0 rounded-full object-cover"
                         />
-                        <div>
+                        <div className="min-w-0">
                             <h3 className="font-semibold text-gray-900 dark:text-dark-text-primary">
                                 {friend.firstName} {friend.lastName}
                             </h3>
@@ -213,7 +217,9 @@ export default function UserFriendList({ userId }: { userId: number }) {
                             )}
                         </div>
                     </Link>
-                    {getFriendActionButton(friend)}
+                    <div className="w-full shrink-0 sm:w-auto">
+                        {getFriendActionButton(friend)}
+                    </div>
                 </div>
             ))}
         </div>

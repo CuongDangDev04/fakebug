@@ -83,7 +83,7 @@ function ConversationItem({ fm, onClick, onDeleteConversation }: ConversationIte
   return (
     <div
       onClick={handleClick}
-      className={`relative group mx-2 flex cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-blue-50 dark:hover:bg-dark-hover
+      className={`relative group mx-2 flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-blue-50 dark:hover:bg-dark-hover
         ${isUnread ? 'bg-blue-50 font-semibold dark:bg-dark-hover' : ''}`}
       style={{ opacity: loading ? 0.6 : 1, pointerEvents: loading ? 'none' : 'auto' }}
     >
@@ -127,7 +127,7 @@ function ConversationItem({ fm, onClick, onDeleteConversation }: ConversationIte
       </div>
 
       {/* Thời gian + badge + menu ba chấm */}
-      <div className="flex flex-col items-end min-w-[48px] ml-2 relative" ref={menuRef}>
+      <div className="relative ml-2 flex min-w-[48px] shrink-0 flex-col items-end" ref={menuRef}>
         <div className="text-xs text-gray-400 dark:text-dark-text-secondary whitespace-nowrap mb-1">
           {sentAtFormatted}
         </div>

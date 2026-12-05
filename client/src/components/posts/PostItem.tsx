@@ -363,7 +363,11 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
         />
       )}
 
-      <div className="relative flex justify-around border-t border-gray-200 pt-2 dark:border-gray-700">
+      <div
+        className={`grid ${
+          currentPost.privacy === "public" ? "grid-cols-3" : "grid-cols-2"
+        } gap-1 border-t border-gray-200 pt-2 dark:border-gray-700`}
+      >
         <ReactionButton
           postId={post.id}
           reactedUsers={currentPost.reacted_users ?? []}
@@ -373,26 +377,30 @@ export default function PostItem({ post, onDeleted }: PostItemProps) {
         />
         {isPending ? (
           <button
+            type="button"
             disabled
-            className="flex items-center gap-1 px-4 py-1 text-gray-400 cursor-not-allowed"
+            className="ui-btn ui-btn-ghost ui-action-btn w-full text-gray-400"
           >
-            <MessageCircle className="w-4 h-4" />
-            Bình luận
+            <MessageCircle className="h-4 w-4 shrink-0" />
+            <span>Bình luận</span>
           </button>
         ) : (
-          <Link href={`/bai-viet/${post.id}`} className="ui-btn ui-btn-ghost flex-1">
-            <MessageCircle className="h-4 w-4" />
-            Bình luận
+          <Link
+            href={`/bai-viet/${post.id}`}
+            className="ui-btn ui-btn-ghost ui-action-btn w-full"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" />
+            <span className="truncate">Bình luận</span>
           </Link>
         )}
         {currentPost.privacy === "public" && (
           <button
             type="button"
             onClick={() => setShowShareModal(true)}
-            className="ui-btn ui-btn-ghost flex-1"
+            className="ui-btn ui-btn-ghost ui-action-btn w-full"
           >
-            <Share className="w-4 h-4" />
-            Chia sẻ
+            <Share className="h-4 w-4 shrink-0" />
+            <span className="truncate">Chia sẻ</span>
           </button>
         )}
         {showShareModal && (

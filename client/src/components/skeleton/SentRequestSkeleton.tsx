@@ -14,18 +14,17 @@ export default function SentRequestSkeleton() {
     : {};
 
   return (
-    <div className="flex items-center space-x-3 p-3 sm:p-4 bg-white dark:bg-dark-card rounded-xl border border-gray-100 dark:border-dark-border">
-      {/* Avatar skeleton */}
-      <div className="w-16 h-16 sm:w-[90px] sm:h-[90px] rounded-full overflow-hidden">
-        <Skeleton circle height="100%" width="100%" {...darkModeProps} />
+    <div className="app-card flex min-w-0 flex-col gap-4 p-4 sm:p-5">
+      <div className="flex items-center gap-3">
+        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full">
+          <Skeleton circle height="100%" width="100%" {...darkModeProps} />
+        </div>
+        <div className="min-w-0 flex-1 space-y-2">
+          <Skeleton height={20} width="65%" {...darkModeProps} />
+          <Skeleton height={14} width="45%" {...darkModeProps} />
+        </div>
       </div>
-
-      {/* Info skeleton */}
-      <div className="flex-1 min-w-0 space-y-2">
-        <Skeleton height={20} width="50%" {...darkModeProps} />
-        <Skeleton height={14} width="30%" {...darkModeProps} />
-        <Skeleton height={32} width={112} className="rounded-full" {...darkModeProps} />
-      </div>
+      <Skeleton height={40} className="rounded-xl" {...darkModeProps} />
     </div>
   );
 }

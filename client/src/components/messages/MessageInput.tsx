@@ -20,8 +20,7 @@ const MessageInput = ({ input, setInput, handleSend, handleInputKeyDown, disable
     );
 
     return (
-        <div style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-            className="relative flex w-full flex-1 items-end gap-2 bg-white dark:bg-dark-card">
+        <div className="relative flex w-full min-w-0 items-end gap-2 bg-white dark:bg-dark-card">
             <TextareaAutosize
                 rows={1}
                 aria-label="Nhập tin nhắn"
