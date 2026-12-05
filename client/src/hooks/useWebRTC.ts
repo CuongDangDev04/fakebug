@@ -3,23 +3,37 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCallStore } from '@/stores/useCallStore';
 
-const ICE_SERVERS: RTCConfiguration = {
-  iceServers: [
-    {
-      urls: process.env.NEXT_PUBLIC_STUN_URL!,
-    },
-    {
-      urls: process.env.NEXT_PUBLIC_TURN_URL_1!,
-      username: process.env.NEXT_PUBLIC_TURN_USERNAME_1!,
-      credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL_1!,
-    },
-    {
-      urls: process.env.NEXT_PUBLIC_TURN_URL_2!,
-      username: process.env.NEXT_PUBLIC_TURN_USERNAME_2!,
-      credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL_2!,
-    },
-  ],
-};
+const iceServers: RTCIceServer[] = [];
+
+if (process.env.NEXT_PUBLIC_STUN_URL) {
+  iceServers.push({ urls: process.env.NEXT_PUBLIC_STUN_URL });
+}
+
+if (
+  process.env.NEXT_PUBLIC_TURN_URL_1 &&
+  process.env.NEXT_PUBLIC_TURN_USERNAME_1 &&
+  process.env.NEXT_PUBLIC_TURN_CREDENTIAL_1
+) {
+  iceServers.push({
+    urls: process.env.NEXT_PUBLIC_TURN_URL_1,
+    username: process.env.NEXT_PUBLIC_TURN_USERNAME_1,
+    credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL_1,
+  });
+}
+
+if (
+  process.env.NEXT_PUBLIC_TURN_URL_2 &&
+  process.env.NEXT_PUBLIC_TURN_USERNAME_2 &&
+  process.env.NEXT_PUBLIC_TURN_CREDENTIAL_2
+) {
+  iceServers.push({
+    urls: process.env.NEXT_PUBLIC_TURN_URL_2,
+    username: process.env.NEXT_PUBLIC_TURN_USERNAME_2,
+    credential: process.env.NEXT_PUBLIC_TURN_CREDENTIAL_2,
+  });
+}
+
+const ICE_SERVERS: RTCConfiguration = { iceServers };
 
 
 type OfferPayload = {

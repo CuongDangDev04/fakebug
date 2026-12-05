@@ -1,0 +1,73 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-local-only-change-me}"
+      MYSQL_DATABASE: "${DB_DATABASE:-social_network}"
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ./server/.env
+        format: raw
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USERNAME: root
+      DB_PASSWORD: "${DB_PASSWORD:-local-only-change-me}"
+      DB_DATABASE: "${DB_DATABASE:-social_network}"
+      JWT_SECRET: "${JWT_SECRET:-local-only-change-me}"
+      PORT: "5001"
+      FRONTEND_URL: http://localhost:3000
+      BACKEND_URL: http://localhost:5001
+    ports:
+      - "5001:5001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5001/api').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  web:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BASE_URL: "${NEXT_PUBLIC_BASE_URL:-http://localhost:5001/api}"
+        NEXT_PUBLIC_SOCKET_URL: "${NEXT_PUBLIC_SOCKET_URL:-http://localhost:5001}"
+        NEXT_PUBLIC_STUN_URL: "${NEXT_PUBLIC_STUN_URL:-stun:stun.l.google.com:19302}"
+        NEXT_PUBLIC_TURN_URL_1: "${NEXT_PUBLIC_TURN_URL_1:-}"
+        NEXT_PUBLIC_TURN_USERNAME_1: "${NEXT_PUBLIC_TURN_USERNAME_1:-}"
+        NEXT_PUBLIC_TURN_CREDENTIAL_1: "${NEXT_PUBLIC_TURN_CREDENTIAL_1:-}"
+        NEXT_PUBLIC_TURN_URL_2: "${NEXT_PUBLIC_TURN_URL_2:-}"
+        NEXT_PUBLIC_TURN_USERNAME_2: "${NEXT_PUBLIC_TURN_USERNAME_2:-}"
+        NEXT_PUBLIC_TURN_CREDENTIAL_2: "${NEXT_PUBLIC_TURN_CREDENTIAL_2:-}"
+        NEXT_PUBLIC_FLASK_API_URL: "${NEXT_PUBLIC_FLASK_API_URL:-}"
+        NEXT_PUBLIC_JWT_SECRET: "${NEXT_PUBLIC_JWT_SECRET:-local-only-change-me}"
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
